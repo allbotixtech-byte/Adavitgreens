@@ -3,24 +3,16 @@
  * header — the header renders transparent over them until you scroll, and
  * <main> takes no top offset.
  *
- * Both Header and ConditionalLayout read from here. They previously kept
- * separate copies of this list, which drifted: "/services" and
- * "/schedule-pickup" were missing, so those pages got a 116px top offset that
- * pushed their full-height heroes down and left the header opaque over them.
+ * Both Header and ConditionalLayout read from here.
+ *
+ * Currently empty: every public page now uses a solid header with a
+ * contained hero (homepage slider) or <PageBanner /> (inner pages), so all
+ * pages take the normal top offset. Add a route here only if it gets a
+ * full-viewport hero designed to sit under a transparent header again.
  */
-const FULL_HERO_ROUTES = new Set([
-  "/",
-  "/about",
-  "/contact",
-  "/insights",
-  "/careers",
-  "/services",
-  "/schedule-pickup",
-]);
+const FULL_HERO_ROUTES = new Set([]);
 
 export function hasFullHero(pathname) {
   if (!pathname) return false;
-  if (FULL_HERO_ROUTES.has(pathname)) return true;
-  // Individual service detail pages all use the full-height hero template.
-  return pathname.startsWith("/services/");
+  return FULL_HERO_ROUTES.has(pathname);
 }

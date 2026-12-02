@@ -2,22 +2,22 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Edit, Trash2, Eye, Calendar } from "lucide-react";
+import { Plus, Edit, Trash2, Eye, Calendar, FileText } from "lucide-react";
 import { getAdminBlogs, deleteBlog } from "@/lib/adminApi";
 import { formatDate } from "@/lib/utils";
+import { PageHeader, StatChips, Card, SkeletonBlock, EmptyState, pillPrimary, iconBtn } from "@/components/admin/AdminUI";
 
 export default function AdminBlogsPage() {
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchBlogs = async () => {
-    try {
-      const data = await getAdminBlogs();
-      setBlogs(data.blogs || []);
-    } catch {} finally { setLoading(false); }
-  };
-
-  useEffect(() => { fetchBlogs(); }, []);
+  // Initial load: loading already starts true, so only the async result sets state.
+  useEffect(() => {
+    getAdminBlogs()
+      .then((data) => setBlogs(data.blogs || []))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
 
   const handleDelete = async (slug) => {
     if (!confirm("Delete this blog post?")) return;
@@ -27,57 +27,110 @@ export default function AdminBlogsPage() {
     } catch {}
   };
 
+  const published = blogs.filter((b) => b.isPublished).length;
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-heading text-2xl font-bold text-secondary-950">Blog Posts</h1>
-        <Link href="/admin/blogs/new" className="btn-primary text-sm py-2.5 px-5">
-          <Plus size={16} /> New Post
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow="Content"
+        title="Blog Posts"
+        description="Write, edit and publish articles for the Insights section."
+        actions={
+          <Link href="/admin/blogs/new" className={pillPrimary}>
+            <Plus size={16} /> New Post
+          </Link>
+        }
+      />
+
+      {!loading && blogs.length > 0 && (
+        <StatChips
+          items={[
+            { label: "Total", value: blogs.length },
+            { label: "Published", value: published, tone: "accent" },
+            { label: "Drafts", value: blogs.length - published, tone: "signal" },
+          ]}
+        />
+      )}
 
       {loading ? (
-        <p className="text-slate-400 text-center py-12">Loading...</p>
+        <SkeletonBlock className="h-[360px]" />
       ) : blogs.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
-          <p className="text-slate-400 mb-4">No blog posts yet</p>
-          <Link href="/admin/blogs/new" className="btn-primary text-sm py-2 px-5"><Plus size={16} /> Create First Post</Link>
-        </div>
+        <EmptyState
+          icon={FileText}
+          title="No blog posts yet"
+          text="Write your first article for the Insights page."
+          action={
+            <Link href="/admin/blogs/new" className={pillPrimary}>
+              <Plus size={16} /> Create First Post
+            </Link>
+          }
+        />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200">
-                <tr>
-                  <th className="text-left px-4 py-3 font-semibold text-slate-600">Title</th>
-                  <th className="text-left px-4 py-3 font-semibold text-slate-600">Category</th>
-                  <th className="text-left px-4 py-3 font-semibold text-slate-600">Status</th>
-                  <th className="text-left px-4 py-3 font-semibold text-slate-600">Date</th>
-                  <th className="text-right px-4 py-3 font-semibold text-slate-600">Actions</th>
+              <thead>
+                <tr className="border-b border-secondary-100 bg-secondary-50 text-left text-[11px] uppercase tracking-[0.08em] text-secondary-500">
+                  <th className="font-semibold px-5 sm:px-6 py-3">Title</th>
+                  <th className="font-semibold px-3 py-3 hidden md:table-cell">Category</th>
+                  <th className="font-semibold px-3 py-3">Status</th>
+                  <th className="font-semibold px-3 py-3 hidden sm:table-cell">Date</th>
+                  <th className="font-semibold px-5 sm:px-6 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-secondary-100">
                 {blogs.map((blog) => (
-                  <tr key={blog.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-secondary-900 line-clamp-1">{blog.title}</p>
+                  <tr key={blog.id} className="hover:bg-secondary-50/70 transition-colors">
+                    <td className="px-5 sm:px-6 py-3.5">
+                      <p className="font-semibold text-primary-800 line-clamp-1">{blog.title}</p>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 text-xs font-medium">{blog.category || "-"}</span>
+                    <td className="px-3 py-3.5 hidden md:table-cell">
+                      <span className="inline-flex rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700">
+                        {blog.category || "-"}
+                      </span>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${blog.isPublished ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                    <td className="px-3 py-3.5">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          blog.isPublished ? "bg-accent-50 text-accent-800" : "bg-signal-50 text-signal-700"
+                        }`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${blog.isPublished ? "bg-accent-600" : "bg-signal-500"}`} />
                         {blog.isPublished ? "Published" : "Draft"}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-500 text-xs">
-                      <span className="flex items-center gap-1"><Calendar size={12} /> {formatDate(blog.createdAt)}</span>
+                    <td className="px-3 py-3.5 hidden sm:table-cell text-xs text-secondary-500 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar size={12} /> {formatDate(blog.createdAt)}
+                      </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 sm:px-6 py-3.5">
                       <div className="flex items-center justify-end gap-1">
-                        <Link href={`/insights/${blog.slug}`} target="_blank" className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-blue-500"><Eye size={16} /></Link>
-                        <Link href={`/admin/blogs/edit/${blog.slug}`} className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-amber-500"><Edit size={16} /></Link>
-                        <button onClick={() => handleDelete(blog.slug)} className="p-2 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 cursor-pointer"><Trash2 size={16} /></button>
+                        <Link
+                          href={`/insights/${blog.slug}`}
+                          target="_blank"
+                          aria-label={`View "${blog.title}" on the website`}
+                          title="View on website"
+                          className={`${iconBtn} hover:bg-primary-50 hover:text-primary-600`}
+                        >
+                          <Eye size={16} />
+                        </Link>
+                        <Link
+                          href={`/admin/blogs/edit/${blog.slug}`}
+                          aria-label={`Edit "${blog.title}"`}
+                          title="Edit"
+                          className={`${iconBtn} hover:bg-accent-50 hover:text-accent-700`}
+                        >
+                          <Edit size={16} />
+                        </Link>
+                        <button
+                          onClick={() => handleDelete(blog.slug)}
+                          aria-label={`Delete "${blog.title}"`}
+                          title="Delete"
+                          className={`${iconBtn} hover:bg-red-50 hover:text-red-600`}
+                        >
+                          <Trash2 size={16} />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -85,7 +138,7 @@ export default function AdminBlogsPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );

@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Save } from "lucide-react";
+import { Save } from "lucide-react";
 import { createCareer } from "@/lib/adminApi";
+import { PageHeader, Card, FormSection, CheckboxRow, labelClass, pillPrimary, pillSecondary } from "@/components/admin/AdminUI";
 
 export default function NewCareerPage() {
   const router = useRouter();
@@ -22,53 +23,72 @@ export default function NewCareerPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
-        <Link href="/admin/careers" className="p-2 rounded-lg hover:bg-slate-100 text-slate-400"><ArrowLeft size={20} /></Link>
-        <h1 className="font-heading text-2xl font-bold text-secondary-950">New Position</h1>
-      </div>
+    <div className="max-w-4xl space-y-6">
+      <PageHeader
+        backHref="/admin/careers"
+        backLabel="Back to job openings"
+        eyebrow="Recruitment"
+        title="New Position"
+        description="Add a role to the Careers page."
+      />
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-8 border border-slate-200 space-y-5">
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Job Title *</label>
-          <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required placeholder="E-Waste Operations Supervisor" />
-        </div>
-        <div className="grid sm:grid-cols-3 gap-5">
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Department</label>
-            <input type="text" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} placeholder="Operations" />
+      <Card>
+        <form onSubmit={handleSubmit} className="divide-y divide-secondary-100">
+          <FormSection title="Role details" hint="Basic information shown on the job card.">
+            <div>
+              <label className={labelClass}>Job Title *</label>
+              <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required placeholder="E-Waste Operations Supervisor" />
+            </div>
+            <div className="grid sm:grid-cols-3 gap-5">
+              <div>
+                <label className={labelClass}>Department</label>
+                <input type="text" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} placeholder="Operations" />
+              </div>
+              <div>
+                <label className={labelClass}>Location</label>
+                <input type="text" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+              </div>
+              <div>
+                <label className={labelClass}>Type</label>
+                <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+                  <option value="Full-time">Full-time</option>
+                  <option value="Part-time">Part-time</option>
+                  <option value="Internship">Internship</option>
+                  <option value="Contract">Contract</option>
+                </select>
+              </div>
+            </div>
+          </FormSection>
+
+          <FormSection title="Job description" hint="Description supports HTML. List one requirement per line.">
+            <div>
+              <label className={labelClass}>Description (HTML)</label>
+              <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={6} placeholder="Full job description" className="resize-y" />
+            </div>
+            <div>
+              <label className={labelClass}>Requirements (one per line)</label>
+              <textarea value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} rows={4} placeholder="2+ years experience&#10;Knowledge of e-waste handling&#10;..." className="resize-y" />
+            </div>
+          </FormSection>
+
+          <FormSection title="Visibility">
+            <CheckboxRow
+              id="active"
+              checked={form.isActive}
+              onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+              label="Active (visible on website)"
+              hint="Untick to keep the role hidden from the Careers page."
+            />
+          </FormSection>
+
+          <div className="flex flex-wrap items-center justify-end gap-3 px-6 sm:px-8 py-4 bg-secondary-50 rounded-b-2xl">
+            <Link href="/admin/careers" className={pillSecondary}>Cancel</Link>
+            <button type="submit" disabled={loading} className={pillPrimary}>
+              <Save size={16} /> {loading ? "Creating..." : "Create Position"}
+            </button>
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Location</label>
-            <input type="text" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Type</label>
-            <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-              <option value="Full-time">Full-time</option>
-              <option value="Part-time">Part-time</option>
-              <option value="Internship">Internship</option>
-              <option value="Contract">Contract</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Description (HTML)</label>
-          <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={6} placeholder="Full job description" className="resize-y" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Requirements (one per line)</label>
-          <textarea value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} rows={4} placeholder="2+ years experience&#10;Knowledge of e-waste handling&#10;..." className="resize-y" />
-        </div>
-        <div className="flex items-center gap-3">
-          <input type="checkbox" id="active" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} className="w-4 h-4 accent-primary-500" />
-          <label htmlFor="active" className="text-sm text-slate-700 font-medium cursor-pointer">Active (visible on website)</label>
-        </div>
-        <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-          <button type="submit" disabled={loading} className="btn-primary text-sm py-3 px-6">{loading ? "Creating..." : "Create Position"} <Save size={16} /></button>
-          <Link href="/admin/careers" className="btn-secondary text-sm py-3 px-6">Cancel</Link>
-        </div>
-      </form>
+        </form>
+      </Card>
     </div>
   );
 }

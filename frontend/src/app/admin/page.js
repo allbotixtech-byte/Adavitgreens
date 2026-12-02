@@ -1,10 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FileText, Image, Briefcase, Users, MessageSquare, Truck, Bell, ArrowRight, ArrowLeft, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, ShieldCheck, Plus, RefreshCw, CalendarDays, Inbox, ExternalLink } from "lucide-react";
+import {
+  FileText, Image as ImageIcon, Briefcase, Users, MessageSquare, Truck, Bell, ArrowRight, ArrowLeft, ArrowUpRight,
+  Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, ShieldCheck, Plus, RefreshCw, CalendarDays, Inbox,
+  ChevronRight, CheckCircle2, PenSquare,
+} from "lucide-react";
 import { adminLogin, getDashboardStats } from "@/lib/adminApi";
+import useAdminAuth from "@/lib/useAdminAuth";
 
 /**
  * Inline styles rather than Tailwind classes for the inputs: globals.css sets
@@ -24,7 +28,7 @@ const inputStyle = {
   transition: "border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease",
 };
 
-function LoginForm({ onSuccess }) {
+function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -36,8 +40,8 @@ function LoginForm({ onSuccess }) {
     setError("");
     setLoading(true);
     try {
+      // Fires ADMIN_AUTH_EVENT, which swaps the login form for the dashboard.
       await adminLogin(email, password);
-      onSuccess();
     } catch (err) {
       setError(err.message || "Invalid credentials");
     } finally {
@@ -248,33 +252,227 @@ function LoginForm({ onSuccess }) {
   );
 }
 
-/** Card accents drawn from the brand palette rather than arbitrary Tailwind hues. */
-const STAT_CARDS = [
-  { key: "blogs", label: "Blog Posts", icon: FileText, href: "/admin/blogs", accent: "var(--color-primary-700)", tint: "var(--color-primary-50)" },
-  { key: "gallery", label: "Gallery Images", icon: Image, href: "/admin/gallery", accent: "var(--color-primary-500)", tint: "var(--color-primary-50)" },
-  { key: "careers", label: "Open Positions", icon: Briefcase, href: "/admin/careers", accent: "var(--color-signal-600)", tint: "var(--color-signal-50)" },
-  { key: "applications", label: "Applications", icon: Users, href: "/admin/applications", accent: "var(--color-accent-600)", tint: "var(--color-accent-50)" },
-  { key: "contacts", label: "Contact Inquiries", icon: MessageSquare, href: "/admin/contacts", accent: "var(--color-primary-600)", tint: "var(--color-primary-50)", badgeKey: "unreadContacts" },
-  { key: "pickups", label: "Pickup Requests", icon: Truck, href: "/admin/pickups", accent: "var(--color-accent-700)", tint: "var(--color-accent-50)", badgeKey: "unreadPickups" },
+/* ───────────────────────────── DASHBOARD ───────────────────────────── */
+
+const CHART_SERIES = [
+  { key: "contacts", label: "Contact enquiries", color: "#087FA5" }, // primary-500
+  { key: "pickups", label: "Pickup requests", color: "#16A800" }, // accent-600
 ];
 
 const QUICK_ACTIONS = [
-  { label: "New Blog Post", href: "/admin/blogs/new", icon: FileText },
-  { label: "Post a Job", href: "/admin/careers/new", icon: Briefcase },
-  { label: "Manage Gallery", href: "/admin/gallery", icon: Image },
+  { label: "Write a blog post", hint: "Publish news or a guide", href: "/admin/blogs/new", icon: PenSquare },
+  { label: "Post a job opening", hint: "Add a role to Careers", href: "/admin/careers/new", icon: Briefcase },
+  { label: "Upload to gallery", hint: "Add facility photos", href: "/admin/gallery", icon: ImageIcon },
+  { label: "Review pickups", hint: "Confirm collection dates", href: "/admin/pickups", icon: Truck },
 ];
 
-function StatSkeleton() {
+function timeAgo(date) {
+  if (!date) return "";
+  const s = Math.max(0, (Date.now() - new Date(date).getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  if (s < 86400 * 7) return `${Math.floor(s / 86400)}d ago`;
+  return new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+function initials(name = "") {
   return (
-    <div
-      className="rounded-2xl p-6 border animate-pulse"
-      style={{ borderColor: "var(--color-secondary-200)", backgroundColor: "#ffffff" }}
-    >
-      <div className="w-11 h-11 rounded-xl mb-4" style={{ backgroundColor: "var(--color-secondary-100)" }} />
-      <div className="h-8 w-16 rounded mb-2" style={{ backgroundColor: "var(--color-secondary-100)" }} />
-      <div className="h-3.5 w-28 rounded" style={{ backgroundColor: "var(--color-secondary-100)" }} />
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase())
+      .join("") || "?"
+  );
+}
+
+function Card({ title, action, children, className = "" }) {
+  return (
+    <section className={`rounded-2xl bg-white border border-secondary-200 shadow-card ${className}`}>
+      {(title || action) && (
+        <header className="flex items-center justify-between gap-3 px-5 sm:px-6 pt-5 pb-4">
+          <h2 className="font-heading font-bold text-primary-800" style={{ fontSize: "17px" }}>
+            {title}
+          </h2>
+          {action}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+function CardLink({ href, children }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-accent-700 hover:text-accent-800">
+      {children} <ArrowRight size={14} />
+    </Link>
+  );
+}
+
+function EmptyRow({ icon: Icon, title, text }) {
+  return (
+    <div className="flex flex-col items-center text-center px-6 py-10">
+      <span className="w-12 h-12 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center">
+        <Icon size={22} strokeWidth={1.7} />
+      </span>
+      <p className="font-heading font-semibold text-primary-800 mt-3">{title}</p>
+      <p className="text-sm text-secondary-500 mt-1 max-w-[280px]">{text}</p>
     </div>
   );
+}
+
+const KPI_TONES = {
+  primary: "bg-primary-50 text-primary-600",
+  accent: "bg-accent-50 text-accent-700",
+  signal: "bg-signal-50 text-signal-700",
+};
+
+function KpiCard({ icon: Icon, label, value, sub, href, tone = "primary", badge }) {
+  return (
+    <Link
+      href={href}
+      className="group relative rounded-2xl bg-white border border-secondary-200 shadow-card p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover hover:border-accent-300"
+    >
+      <div className="flex items-start justify-between">
+        <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${KPI_TONES[tone]}`}>
+          <Icon size={20} strokeWidth={1.9} />
+        </span>
+        {badge > 0 ? (
+          <span className="rounded-full bg-accent-600 text-white text-[11px] font-bold px-2 py-0.5">{badge} new</span>
+        ) : (
+          <ArrowUpRight size={18} className="text-secondary-300 group-hover:text-accent-600 transition-colors" />
+        )}
+      </div>
+      <p className="font-heading font-bold text-[30px] leading-none text-primary-800 mt-5 tabular-nums">{value}</p>
+      <p className="text-sm font-semibold text-secondary-700 mt-2">{label}</p>
+      <p className="text-xs text-secondary-500 mt-0.5">{sub}</p>
+    </Link>
+  );
+}
+
+/** Grouped monthly bars: two series, one axis, hover tooltip, legend, screen-reader table. */
+function ActivityChart({ data }) {
+  const [hover, setHover] = useState(null);
+  const max = Math.max(1, ...data.flatMap((d) => [d.contacts, d.pickups]));
+  const top = max <= 4 ? 4 : Math.ceil(max / 4) * 4;
+  const ticks = [top, (top * 3) / 4, top / 2, top / 4, 0];
+  const empty = data.every((d) => !d.contacts && !d.pickups);
+
+  return (
+    <div className="px-5 sm:px-6 pb-6">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mb-4">
+        {CHART_SERIES.map((s) => (
+          <span key={s.key} className="inline-flex items-center gap-2 text-xs font-medium text-secondary-600">
+            <span className="w-2.5 h-2.5 rounded-[3px]" style={{ backgroundColor: s.color }} />
+            {s.label}
+          </span>
+        ))}
+      </div>
+
+      <div className="relative flex h-[240px]">
+        {/* Y axis labels, aligned to the grid lines */}
+        <div className="relative w-8 shrink-0 mr-2 mb-[24px] text-[11px] text-secondary-400 tabular-nums text-right">
+          {ticks.map((t, i) => (
+            <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: `${(i / (ticks.length - 1)) * 100}%` }}>
+              {t}
+            </span>
+          ))}
+        </div>
+
+        <div className="relative flex-1">
+          <div className="absolute inset-x-0 top-0 bottom-[24px] pointer-events-none">
+            {ticks.map((t, i) => (
+              <div
+                key={t}
+                className={`absolute inset-x-0 h-px ${i === ticks.length - 1 ? "bg-secondary-300" : "bg-secondary-100"}`}
+                style={{ top: `${(i / (ticks.length - 1)) * 100}%` }}
+              />
+            ))}
+          </div>
+
+          <div className="absolute inset-0 flex">
+            {data.map((m, i) => (
+              <div
+                key={`${m.label}-${m.year}`}
+                className="relative flex-1 flex flex-col items-center"
+                onMouseEnter={() => setHover(i)}
+                onMouseLeave={() => setHover(null)}
+              >
+                <div
+                  className={`relative flex-1 w-full flex items-end justify-center gap-[2px] rounded-t-lg transition-colors ${
+                    hover === i ? "bg-primary-50/70" : ""
+                  }`}
+                >
+                  {CHART_SERIES.map((s) => (
+                    <div
+                      key={s.key}
+                      className="w-[clamp(8px,2.2vw,18px)] rounded-t-[4px] transition-[height] duration-500"
+                      style={{ height: `${(m[s.key] / top) * 100}%`, backgroundColor: s.color, minHeight: m[s.key] ? 3 : 0 }}
+                    />
+                  ))}
+                  {hover === i && !empty && (
+                    <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-xl bg-primary-950 text-white text-xs shadow-xl px-3 py-2.5 pointer-events-none">
+                      <p className="font-semibold mb-1.5">
+                        {m.label} {m.year}
+                      </p>
+                      {CHART_SERIES.map((s) => (
+                        <p key={s.key} className="flex items-center gap-2 text-white/80">
+                          <span className="w-2 h-2 rounded-[2px]" style={{ backgroundColor: s.color }} />
+                          {s.label}
+                          <span className="ml-auto pl-3 font-semibold text-white tabular-nums">{m[s.key]}</span>
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <span className={`h-[24px] pt-1.5 text-[11px] ${hover === i ? "text-primary-800 font-semibold" : "text-secondary-500"}`}>
+                  {m.label}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {empty && (
+            <div className="absolute inset-x-0 top-0 bottom-[24px] flex items-center justify-center">
+              <p className="rounded-full bg-white/90 border border-secondary-200 px-4 py-2 text-xs font-medium text-secondary-500">
+                No enquiries or pickup requests in the last 6 months yet
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <table className="sr-only">
+        <caption>Enquiries and pickup requests per month</caption>
+        <thead>
+          <tr>
+            <th>Month</th>
+            {CHART_SERIES.map((s) => (
+              <th key={s.key}>{s.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((m) => (
+            <tr key={`${m.label}-${m.year}`}>
+              <td>
+                {m.label} {m.year}
+              </td>
+              {CHART_SERIES.map((s) => (
+                <td key={s.key}>{m[s.key]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SkeletonBlock({ className }) {
+  return <div className={`animate-pulse rounded-2xl bg-white border border-secondary-200 ${className}`} />;
 }
 
 function Dashboard() {
@@ -282,200 +480,334 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = () => {
-    setLoading(true);
-    setError("");
+  const fetchStats = () =>
     getDashboardStats()
-      .then(setStats)
-      // Previously swallowed: a failed request rendered as zeros, which reads
-      // as "no data" rather than "could not load".
+      .then((data) => {
+        setStats(data);
+        setError("");
+      })
       .catch((err) => setError(err?.message || "Could not load dashboard data."))
       .finally(() => setLoading(false));
+
+  const load = () => {
+    setLoading(true);
+    fetchStats();
   };
 
-  useEffect(load, []);
+  // Initial load: state already starts as loading, so only the async result sets state.
+  useEffect(() => {
+    fetchStats();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const today = new Date().toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const today = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+  const s = stats || {};
+  const week = s.newThisWeek || {};
+  const blogTotal = s.blogs || 0;
+  const publishedPct = blogTotal ? Math.round(((s.publishedBlogs || 0) / blogTotal) * 100) : 0;
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight" style={{ color: "var(--color-primary-950)" }}>
-            Dashboard
-          </h1>
-          <p className="flex items-center gap-1.5 text-sm mt-1" style={{ color: "var(--color-secondary-500)" }}>
-            <CalendarDays size={14} />
-            {today}
-          </p>
-        </div>
+      {/* ── Welcome banner ── */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary-950 via-primary-900 to-primary-700 px-6 py-7 sm:px-8 sm:py-8">
+        <div className="absolute -right-20 -bottom-24 w-72 h-72 rounded-full border-[44px] border-accent-500/10" aria-hidden="true" />
+        <div className="absolute right-40 -top-16 w-40 h-40 rounded-full border-[28px] border-white/5" aria-hidden="true" />
+        <div className="absolute left-0 bottom-0 h-1 w-full bg-gradient-to-r from-accent-500 via-accent-400 to-primary-500" aria-hidden="true" />
 
-        <div className="flex items-center gap-2.5">
-          {stats?.totalUnread > 0 && (
-            <div
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border"
-              style={{
-                backgroundColor: "var(--color-signal-50)",
-                borderColor: "var(--color-signal-100)",
-                color: "var(--color-signal-700)",
-              }}
+        <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div>
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent-300">
+              <CalendarDays size={14} /> {today}
+            </p>
+            <h1 className="font-heading font-bold text-white tracking-tight mt-2" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2rem)" }}>
+              {greeting}, Admin
+            </h1>
+            <p className="text-white/75 text-sm sm:text-base mt-1.5 max-w-[560px]">
+              {loading
+                ? "Loading today's overview…"
+                : s.totalUnread > 0
+                  ? `You have ${s.totalUnread} unread ${s.totalUnread === 1 ? "enquiry" : "enquiries"} waiting for a reply.`
+                  : "You're all caught up. No unread enquiries right now."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/admin/blogs/new"
+              className="inline-flex items-center gap-2 rounded-full bg-accent-600 hover:bg-accent-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors"
             >
-              <Bell size={15} />
-              <span>{stats.totalUnread} unread</span>
-            </div>
-          )}
-          <button
-            onClick={load}
-            disabled={loading}
-            aria-label="Refresh dashboard"
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-colors cursor-pointer disabled:opacity-50"
-            style={{ borderColor: "var(--color-secondary-200)", color: "var(--color-secondary-700)", backgroundColor: "#ffffff" }}
-          >
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-          <Link
-            href="/"
-            target="_blank"
-            className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-colors"
-            style={{ borderColor: "var(--color-secondary-200)", color: "var(--color-secondary-700)", backgroundColor: "#ffffff" }}
-          >
-            View Site <ExternalLink size={13} />
-          </Link>
+              <Plus size={16} /> New Blog Post
+            </Link>
+            <button
+              onClick={load}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 hover:bg-white/15 px-5 py-2.5 text-sm font-semibold text-white transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw size={15} className={loading ? "animate-spin" : ""} /> Refresh
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Error */}
       {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-3 rounded-xl px-4 py-3.5 text-sm border"
-          style={{ backgroundColor: "#FEF2F2", borderColor: "#FECACA", color: "#B91C1C" }}
-        >
+        <div role="alert" className="flex items-start gap-3 rounded-2xl px-4 py-3.5 text-sm border border-red-200 bg-red-50 text-red-700">
           <AlertCircle size={17} className="shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-semibold mb-0.5">Could not load dashboard</p>
-            <p style={{ color: "#DC2626" }}>{error}</p>
+            <p className="font-semibold">Could not load dashboard</p>
+            <p className="text-red-600">{error}</p>
           </div>
-          <button
-            onClick={load}
-            className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer"
-            style={{ borderColor: "#FECACA", color: "#B91C1C" }}
-          >
+          <button onClick={load} className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-200 cursor-pointer">
             Retry
           </button>
         </div>
       )}
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {loading
-          ? Array.from({ length: 6 }).map((_, i) => <StatSkeleton key={i} />)
-          : STAT_CARDS.map((card) => {
-              const badge = card.badgeKey ? stats?.[card.badgeKey] : 0;
-              return (
-                <Link
-                  key={card.key}
-                  href={card.href}
-                  className="group relative rounded-2xl p-6 border overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
-                  style={{ borderColor: "var(--color-secondary-200)", backgroundColor: "#ffffff" }}
-                >
-                  <span
-                    className="absolute top-0 left-0 h-[3px] w-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    style={{ backgroundColor: card.accent }}
-                    aria-hidden="true"
-                  />
-                  <div className="flex items-start justify-between mb-4">
-                    <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center"
-                      style={{ backgroundColor: card.tint }}
-                    >
-                      <card.icon size={20} strokeWidth={1.8} style={{ color: card.accent }} />
-                    </div>
-                    {badge > 0 && (
-                      <span
-                        className="text-[11px] font-bold px-2 py-0.5 rounded-full"
-                        style={{ backgroundColor: "#DC2626", color: "#ffffff" }}
-                      >
-                        {badge} new
-                      </span>
-                    )}
-                  </div>
-                  <p
-                    className="font-heading text-3xl font-bold mb-1 tabular-nums"
-                    style={{ color: "var(--color-primary-950)" }}
-                  >
-                    {stats?.[card.key] ?? 0}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm" style={{ color: "var(--color-secondary-500)" }}>
-                      {card.label}
-                    </p>
-                    <ArrowRight
-                      size={15}
-                      className="transition-all duration-300 group-hover:translate-x-1"
-                      style={{ color: "var(--color-secondary-300)" }}
-                    />
-                  </div>
-                </Link>
-              );
-            })}
+      {/* ── KPIs ── */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+        {loading ? (
+          Array.from({ length: 4 }).map((_, i) => <SkeletonBlock key={i} className="h-[178px]" />)
+        ) : (
+          <>
+            <KpiCard icon={MessageSquare} label="Contact Inquiries" value={s.contacts ?? 0} sub={`${week.contacts || 0} new this week`} href="/admin/contacts" badge={s.unreadContacts} />
+            <KpiCard icon={Truck} label="Pickup Requests" value={s.pickups ?? 0} sub={`${week.pickups || 0} new this week`} href="/admin/pickups" tone="accent" badge={s.unreadPickups} />
+            <KpiCard icon={Users} label="Job Applications" value={s.applications ?? 0} sub={`${week.applications || 0} new this week`} href="/admin/applications" tone="signal" />
+            <KpiCard icon={Briefcase} label="Open Positions" value={s.careers ?? 0} sub={`${s.totalCareers || 0} roles in total`} href="/admin/careers" />
+          </>
+        )}
       </div>
 
-      {/* Quick actions */}
-      <div>
-        <h2
-          className="font-mono text-[11px] uppercase tracking-[0.09em] mb-3"
-          style={{ color: "var(--color-secondary-500)" }}
-        >
-          Quick Actions
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {QUICK_ACTIONS.map((a) => (
-            <Link
-              key={a.label}
-              href={a.href}
-              className="group flex items-center gap-3 rounded-xl border p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card"
-              style={{ borderColor: "var(--color-secondary-200)", backgroundColor: "#ffffff" }}
+      {/* ── Chart + content overview ── */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {loading ? (
+          <>
+            <SkeletonBlock className="h-[360px] xl:col-span-2" />
+            <SkeletonBlock className="h-[360px]" />
+          </>
+        ) : (
+          <>
+            <Card
+              className="xl:col-span-2"
+              title="Enquiry Activity"
+              action={<span className="text-xs font-medium text-secondary-500 rounded-full bg-secondary-100 px-3 py-1">Last 6 months</span>}
             >
-              <div
-                className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                style={{ backgroundColor: "var(--color-primary-50)" }}
-              >
-                <a.icon size={17} strokeWidth={1.8} style={{ color: "var(--color-primary-700)" }} />
+              <ActivityChart data={s.activity || []} />
+            </Card>
+
+            <Card title="Website Content" action={<CardLink href="/admin/blogs">Manage</CardLink>}>
+              <div className="px-5 sm:px-6 pb-6 space-y-4">
+                <div className="rounded-xl bg-secondary-50 border border-secondary-100 p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary-800">
+                      <FileText size={16} className="text-primary-600" /> Blog posts
+                    </span>
+                    <span className="font-heading font-bold text-xl text-primary-800 tabular-nums">{blogTotal}</span>
+                  </div>
+                  <div
+                    className="mt-3 h-2 rounded-full bg-secondary-200 overflow-hidden"
+                    role="progressbar"
+                    aria-valuenow={publishedPct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Share of blog posts published"
+                  >
+                    <div className="h-full rounded-full bg-accent-600" style={{ width: `${publishedPct}%` }} />
+                  </div>
+                  <div className="mt-2 flex justify-between text-xs text-secondary-500">
+                    <span>
+                      <b className="text-primary-800">{s.publishedBlogs || 0}</b> published
+                    </span>
+                    <span>
+                      <b className="text-primary-800">{s.draftBlogs || 0}</b> drafts
+                    </span>
+                  </div>
+                </div>
+
+                <ul className="divide-y divide-secondary-100">
+                  {[
+                    { icon: ImageIcon, label: "Gallery images", value: s.gallery ?? 0, href: "/admin/gallery" },
+                    { icon: Briefcase, label: "Active job openings", value: s.careers ?? 0, href: "/admin/careers" },
+                    { icon: Bell, label: "Unread enquiries", value: s.totalUnread ?? 0, href: "/admin/contacts" },
+                  ].map((row) => (
+                    <li key={row.label}>
+                      <Link href={row.href} className="group flex items-center gap-3 py-3">
+                        <span className="w-9 h-9 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center">
+                          <row.icon size={17} />
+                        </span>
+                        <span className="flex-1 text-sm font-medium text-secondary-700 group-hover:text-accent-700">{row.label}</span>
+                        <span className="font-heading font-bold text-primary-800 tabular-nums">{row.value}</span>
+                        <ChevronRight size={15} className="text-secondary-300 group-hover:text-accent-600" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <span className="text-sm font-semibold" style={{ color: "var(--color-primary-950)" }}>
-                {a.label}
-              </span>
-              <Plus
-                size={15}
-                className="ml-auto transition-transform duration-300 group-hover:rotate-90"
-                style={{ color: "var(--color-secondary-400)" }}
-              />
-            </Link>
-          ))}
-        </div>
+            </Card>
+          </>
+        )}
       </div>
 
-      {/* Empty state — loaded fine but nothing in the system yet */}
-      {!loading && !error && stats && STAT_CARDS.every((c) => !stats[c.key]) && (
-        <div
-          className="flex flex-col items-center text-center rounded-2xl border border-dashed p-10"
-          style={{ borderColor: "var(--color-secondary-300)", backgroundColor: "#ffffff" }}
-        >
-          <Inbox size={28} strokeWidth={1.5} style={{ color: "var(--color-secondary-400)" }} />
-          <p className="font-heading text-base font-semibold mt-3" style={{ color: "var(--color-primary-950)" }}>
-            Nothing here yet
-          </p>
-          <p className="text-sm mt-1" style={{ color: "var(--color-secondary-500)" }}>
-            Publish your first blog post or job opening to get started.
-          </p>
+      {/* ── Recent enquiries + pickups ── */}
+      {!loading && (
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <Card className="xl:col-span-2 overflow-hidden" title="Recent Contact Inquiries" action={<CardLink href="/admin/contacts">View all</CardLink>}>
+            {s.recentContacts?.length ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-y border-secondary-100 bg-secondary-50 text-left text-[11px] uppercase tracking-[0.08em] text-secondary-500">
+                      <th className="font-semibold px-5 sm:px-6 py-2.5">Name</th>
+                      <th className="font-semibold px-3 py-2.5 hidden md:table-cell">Service</th>
+                      <th className="font-semibold px-3 py-2.5">Status</th>
+                      <th className="font-semibold px-5 sm:px-6 py-2.5 text-right">Received</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-secondary-100">
+                    {s.recentContacts.map((c) => (
+                      <tr key={c.id} className="hover:bg-secondary-50/70">
+                        <td className="px-5 sm:px-6 py-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-9 h-9 rounded-full bg-primary-100 text-primary-700 font-semibold text-xs flex items-center justify-center shrink-0">
+                              {initials(c.name)}
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block font-semibold text-primary-800 truncate">{c.name}</span>
+                              <span className="block text-xs text-secondary-500 truncate">{c.company || c.email}</span>
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-3 py-3 hidden md:table-cell text-secondary-600">{c.service || "General"}</td>
+                        <td className="px-3 py-3">
+                          {c.isRead ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-100 px-2.5 py-1 text-xs font-medium text-secondary-600">
+                              <CheckCircle2 size={12} /> Read
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-2.5 py-1 text-xs font-semibold text-accent-800">
+                              <span className="w-1.5 h-1.5 rounded-full bg-accent-600" /> New
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-5 sm:px-6 py-3 text-right text-xs text-secondary-500 whitespace-nowrap">{timeAgo(c.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyRow icon={Inbox} title="No inquiries yet" text="Messages from the Contact page will appear here." />
+            )}
+          </Card>
+
+          <Card title="Pickup Requests" action={<CardLink href="/admin/pickups">View all</CardLink>}>
+            {s.recentPickups?.length ? (
+              <ul className="px-5 sm:px-6 pb-4 divide-y divide-secondary-100">
+                {s.recentPickups.map((p) => (
+                  <li key={p.id} className="flex items-start gap-3 py-3">
+                    <span className="w-9 h-9 rounded-lg bg-accent-50 text-accent-700 flex items-center justify-center shrink-0">
+                      <Truck size={16} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="font-semibold text-sm text-primary-800 truncate">{p.organization || p.name}</span>
+                        {!p.isRead && <span className="w-2 h-2 rounded-full bg-accent-600 shrink-0" aria-label="Unread" />}
+                      </span>
+                      <span className="block text-xs text-secondary-500 truncate">
+                        {[p.materialType, p.city].filter(Boolean).join(" · ") || "Details in request"}
+                      </span>
+                      {p.preferredDate && (
+                        <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-primary-600">
+                          <CalendarDays size={11} /> Preferred{" "}
+                          {new Date(p.preferredDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-[11px] text-secondary-400 whitespace-nowrap">{timeAgo(p.createdAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyRow icon={Truck} title="No pickup requests" text="Requests from Schedule a Pickup will appear here." />
+            )}
+          </Card>
+        </div>
+      )}
+
+      {/* ── Quick actions + blogs + applications ── */}
+      {!loading && (
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <Card title="Quick Actions">
+            <div className="px-5 sm:px-6 pb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3">
+              {QUICK_ACTIONS.map((a) => (
+                <Link
+                  key={a.label}
+                  href={a.href}
+                  className="group flex items-center gap-3 rounded-xl border border-secondary-200 p-3.5 transition-all hover:border-accent-400 hover:bg-accent-50/40"
+                >
+                  <span className="w-10 h-10 rounded-full bg-primary-800 text-white flex items-center justify-center shrink-0 group-hover:bg-accent-600 transition-colors">
+                    <a.icon size={17} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-primary-800">{a.label}</span>
+                    <span className="block text-xs text-secondary-500">{a.hint}</span>
+                  </span>
+                  <ArrowRight size={15} className="text-secondary-300 group-hover:text-accent-600 group-hover:translate-x-0.5 transition-all" />
+                </Link>
+              ))}
+            </div>
+          </Card>
+
+          <Card title="Latest Blog Posts" action={<CardLink href="/admin/blogs">All posts</CardLink>}>
+            {s.recentBlogs?.length ? (
+              <ul className="px-5 sm:px-6 pb-4 divide-y divide-secondary-100">
+                {s.recentBlogs.map((b) => (
+                  <li key={b.id}>
+                    <Link href={`/admin/blogs/edit/${b.slug}`} className="group flex items-start gap-3 py-3">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-primary-800 line-clamp-2 group-hover:text-accent-700">{b.title}</span>
+                        <span className="mt-1 flex items-center gap-2 text-xs text-secondary-500">
+                          {b.category && <span className="truncate">{b.category}</span>}
+                          {b.createdAt && <span>· {timeAgo(b.createdAt)}</span>}
+                        </span>
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          b.isPublished ? "bg-accent-50 text-accent-800" : "bg-signal-50 text-signal-700"
+                        }`}
+                      >
+                        {b.isPublished ? "Live" : "Draft"}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyRow icon={FileText} title="No posts yet" text="Write your first article for the Blog page." />
+            )}
+          </Card>
+
+          <Card title="New Applications" action={<CardLink href="/admin/applications">View all</CardLink>}>
+            {s.recentApplications?.length ? (
+              <ul className="px-5 sm:px-6 pb-4 divide-y divide-secondary-100">
+                {s.recentApplications.map((a) => (
+                  <li key={a.id} className="flex items-center gap-3 py-3">
+                    <span className="w-9 h-9 rounded-full bg-signal-50 text-signal-700 font-semibold text-xs flex items-center justify-center shrink-0">
+                      {initials(a.name)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-primary-800 truncate">{a.name}</span>
+                      <span className="block text-xs text-secondary-500 truncate">{a.position || "General application"}</span>
+                    </span>
+                    <span className="text-[11px] text-secondary-400 whitespace-nowrap">{timeAgo(a.createdAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyRow icon={Users} title="No applications yet" text="Applications from the Careers page will appear here." />
+            )}
+          </Card>
         </div>
       )}
     </div>
@@ -483,18 +815,9 @@ function Dashboard() {
 }
 
 export default function AdminPage() {
-  const [isLoggedIn, setIsLoggedIn] = useState(null);
-
-  useEffect(() => {
-    const token = localStorage.getItem("admin_token");
-    setIsLoggedIn(!!token);
-  }, []);
+  const isLoggedIn = useAdminAuth();
 
   if (isLoggedIn === null) return null;
-
-  if (!isLoggedIn) {
-    return <LoginForm onSuccess={() => setIsLoggedIn(true)} />;
-  }
-
+  if (!isLoggedIn) return <LoginForm />;
   return <Dashboard />;
 }

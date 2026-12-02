@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Header from "./Header";
 import Footer from "./Footer";
+import FloatingActions from "./FloatingActions";
 import { hasFullHero } from "@/lib/layout";
 
 export default function ConditionalLayout({ children }) {
@@ -20,6 +21,7 @@ export default function ConditionalLayout({ children }) {
         {children}
       </main>
       <Footer />
+      <FloatingActions />
     </>
   );
 }

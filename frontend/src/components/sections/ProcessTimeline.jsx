@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
+import SectionHeading from "@/components/ui/SectionHeading";
 
 /**
  * Serpentine process flow.
@@ -16,7 +17,7 @@ import { Check } from "lucide-react";
  * Below `lg` the same steps collapse to a vertical rail.
  *
  * Props:
- *   subtitle  - small mono eyebrow above the heading
+ *   subtitle  - green eyebrow above the heading
  *   title     - section heading
  *   steps     - [{ icon, num, title, desc }]
  *   variant   - "muted" (default, secondary-50 band) | "light" (white)
@@ -151,24 +152,7 @@ export default function ProcessTimeline({ subtitle, title, steps = [], variant =
 
       <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6">
         {/* ── Heading ── */}
-        <div className="text-center mb-14 lg:mb-20">
-          {subtitle && (
-            <p className="font-mono text-xs uppercase tracking-[0.09em] mb-3" style={{ color: "var(--color-accent-500)" }}>
-              {subtitle}
-            </p>
-          )}
-          <h2
-            className="font-heading text-2xl sm:text-3xl lg:text-[2.5rem] font-semibold tracking-tight"
-            style={{ color: "var(--color-primary-950)" }}
-          >
-            {title}
-          </h2>
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <div className="w-12 h-[3px] rounded-full" style={{ backgroundColor: "var(--color-accent-500)" }} />
-            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--color-primary-500)" }} />
-            <div className="w-12 h-[3px] rounded-full" style={{ backgroundColor: "var(--color-accent-500)" }} />
-          </div>
-        </div>
+        <SectionHeading eyebrow={subtitle} title={title} className="mb-14 lg:mb-20" />
 
         {/* ── Desktop: snaking ribbon ── */}
         <div ref={wrapRef} className="hidden lg:block relative max-w-[1180px] mx-auto">
@@ -281,16 +265,11 @@ export default function ProcessTimeline({ subtitle, title, steps = [], variant =
                     >
                       <div
                         ref={(el) => { nodeRefs.current[cell.index] = el; }}
-                        className="relative w-[84px] h-[84px] rounded-full flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1"
-                        style={{
-                          backgroundColor: "#fff",
-                          border: "2px solid var(--color-primary-100)",
-                          boxShadow: "0 6px 22px -12px rgba(1,63,93,0.45)",
-                        }}
+                        className="relative w-[88px] h-[88px] rounded-full bg-white border-4 border-primary-100 shadow-md flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1 group-hover:border-accent-500"
                       >
-                        <cell.step.icon size={34} strokeWidth={1.5} style={{ color: "var(--color-primary-700)" }} />
+                        <cell.step.icon size={34} strokeWidth={1.6} className="text-primary-600 group-hover:text-accent-600 transition-colors" />
                         <span
-                          className="absolute -bottom-2 left-1/2 -translate-x-1/2 font-mono text-[11px] font-bold px-2.5 py-[3px] rounded-full text-white"
+                          className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-[11px] font-bold px-2.5 py-[3px] rounded-full text-white"
                           style={{
                             background: "linear-gradient(135deg, var(--color-accent-600), var(--color-accent-700))",
                             boxShadow: "0 0 0 3px #fff",
@@ -301,8 +280,7 @@ export default function ProcessTimeline({ subtitle, title, steps = [], variant =
                       </div>
 
                       <h3
-                        className="font-heading font-semibold mt-6 mb-1 min-h-[44px]"
-                        style={{ color: "var(--color-primary-950)", fontSize: "17px", lineHeight: 1.35 }}
+                        className="font-heading font-bold text-primary-800 mt-6 mb-1 min-h-[44px] text-[17px] leading-[1.35]"
                       >
                         {cell.step.title}
                       </h3>
@@ -339,27 +317,21 @@ export default function ProcessTimeline({ subtitle, title, steps = [], variant =
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: i * 0.06 }}
-                className="relative rounded-xl border p-5"
-                style={{ borderColor: "var(--color-secondary-200)", backgroundColor: "#fff" }}
+                className="relative rounded-2xl bg-white shadow-card border border-secondary-100 p-5"
               >
                 <div
-                  className="absolute -left-[62px] top-5 w-[52px] h-[52px] rounded-full flex items-center justify-center"
-                  style={{
-                    backgroundColor: "#fff",
-                    border: "2px solid var(--color-primary-100)",
-                    boxShadow: "0 4px 14px -8px rgba(1,63,93,0.5)",
-                  }}
+                  className="absolute -left-[62px] top-5 w-[52px] h-[52px] rounded-full bg-white border-4 border-primary-100 shadow-md flex items-center justify-center"
                 >
                   <step.icon size={22} strokeWidth={1.6} style={{ color: "var(--color-primary-700)" }} />
                 </div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <span
-                    className="font-mono text-[10px] font-bold px-2 py-[2px] rounded-full text-white"
+                    className="text-[10px] font-bold px-2 py-[2px] rounded-full text-white"
                     style={{ background: "linear-gradient(135deg, var(--color-accent-600), var(--color-accent-700))" }}
                   >
                     {step.num || String(i + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="font-heading font-semibold" style={{ color: "var(--color-primary-950)", fontSize: "15px", lineHeight: 1.4 }}>
+                  <h3 className="font-heading font-bold text-primary-800 text-[15px] leading-[1.4]">
                     {step.title}
                   </h3>
                 </div>

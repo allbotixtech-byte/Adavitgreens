@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Download, Mail, Phone, Briefcase, Calendar } from "lucide-react";
+import { Download, Mail, Phone, Briefcase, Calendar, Clock, Users } from "lucide-react";
 import { getApplications } from "@/lib/adminApi";
 import { formatDate } from "@/lib/utils";
+import { PageHeader, StatChips, Card, SkeletonList, EmptyState, initials } from "@/components/admin/AdminUI";
 
 export default function AdminApplicationsPage() {
   const [applications, setApplications] = useState([]);
@@ -16,45 +17,86 @@ export default function AdminApplicationsPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const withResume = applications.filter((a) => a.resumeUrl).length;
+  const roles = new Set(applications.map((a) => a.careerTitle).filter(Boolean)).size;
+
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-bold text-secondary-950">Job Applications</h1>
+      <PageHeader
+        eyebrow="Recruitment"
+        title="Job Applications"
+        description="Candidates who applied through the Careers page."
+      />
+
+      {!loading && applications.length > 0 && (
+        <StatChips
+          items={[
+            { label: "Applications", value: applications.length },
+            { label: "With resume", value: withResume, tone: "accent" },
+            { label: roles === 1 ? "Role" : "Roles", value: roles, tone: "primary" },
+          ]}
+        />
+      )}
 
       {loading ? (
-        <p className="text-slate-400 text-center py-12">Loading...</p>
+        <SkeletonList count={4} className="h-[110px]" />
       ) : applications.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
-          <p className="text-slate-400">No applications received yet</p>
-        </div>
+        <EmptyState icon={Users} title="No applications received yet" text="Applications from the Careers page will appear here." />
       ) : (
         <div className="space-y-3">
           {applications.map((app) => (
-            <div key={app.id} className="bg-white rounded-xl p-5 border border-slate-200 hover:border-primary-300 transition-colors">
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-heading font-bold text-secondary-950">{app.name}</h3>
+            <Card key={app.id} className="p-5 transition-all hover:shadow-card-hover hover:border-primary-200">
+              <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+                <span className="w-11 h-11 rounded-full bg-signal-50 text-signal-700 font-heading font-bold text-sm flex items-center justify-center shrink-0">
+                  {initials(app.name)}
+                </span>
+
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-heading font-bold text-primary-800" style={{ fontSize: "1rem" }}>
+                      {app.name}
+                    </h3>
                     {app.careerTitle && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 text-xs font-medium flex items-center gap-1">
-                        <Briefcase size={10} /> {app.careerTitle}
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700">
+                        <Briefcase size={11} /> {app.careerTitle}
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                    <span className="flex items-center gap-1"><Mail size={12} /> {app.email}</span>
-                    <span className="flex items-center gap-1"><Phone size={12} /> {app.phone}</span>
-                    {app.experience && <span>Exp: {app.experience}</span>}
-                    <span className="flex items-center gap-1"><Calendar size={12} /> {formatDate(app.createdAt)}</span>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-secondary-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Mail size={12} /> {app.email}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Phone size={12} /> {app.phone}
+                    </span>
+                    {app.experience && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock size={12} /> Exp: {app.experience}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar size={12} /> {formatDate(app.createdAt)}
+                    </span>
                   </div>
-                  {app.coverLetter && <p className="text-xs text-slate-500 line-clamp-2 mt-1">{app.coverLetter}</p>}
+                  {app.coverLetter && (
+                    <p className="text-sm text-secondary-600 bg-secondary-50 border border-secondary-100 rounded-xl px-4 py-3 line-clamp-3">
+                      {app.coverLetter}
+                    </p>
+                  )}
                 </div>
+
                 {app.resumeUrl && (
-                  <a href={app.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-primary text-xs py-2 px-4 shrink-0">
+                  <a
+                    href={app.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="self-start shrink-0 inline-flex items-center gap-2 rounded-full bg-accent-600 hover:bg-accent-700 text-white px-4 py-2 text-xs font-semibold transition-colors"
+                  >
                     <Download size={14} /> Resume
                   </a>
                 )}
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

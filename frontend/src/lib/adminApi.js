@@ -1,5 +1,7 @@
 const API_BASE = "/api";
 
+export const ADMIN_AUTH_EVENT = "admin-auth-change";
+
 function getToken() {
   if (typeof window === "undefined") return null;
   return localStorage.getItem("admin_token");
@@ -38,7 +40,11 @@ export async function adminLogin(email, password) {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
-  if (data.token) localStorage.setItem("admin_token", data.token);
+  if (data.token) {
+    localStorage.setItem("admin_token", data.token);
+    // Same-tab listeners (the admin shell) don't receive "storage" events.
+    window.dispatchEvent(new Event(ADMIN_AUTH_EVENT));
+  }
   return data;
 }
 

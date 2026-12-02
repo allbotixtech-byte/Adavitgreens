@@ -3,77 +3,51 @@
 import { motion } from "framer-motion";
 
 /**
- * "Why Advait Green for …" — the About page's Capability layout: a sticky
- * display heading on the left, a hairline-divided list on the right.
- *
- * The Infrastructure section it mirrors is an accordion, but these entries are
- * stat/label pairs with nothing to reveal, so the rows read as a spec sheet
- * rather than expanding. Replaces the previous infinite-scroll card marquee,
- * whose animation never ran — it relied on a <style jsx> block, and styled-jsx
- * emits no CSS without an App Router style registry.
+ * "Why Advait Green for …" — dark brand band: heading + description on the
+ * left, a grid of stat cards on the right. Props unchanged:
+ * { title, highlight, desc, stats: [{ stat, label }] }.
  */
-export default function WhyAdvaitGreen({ title, highlight, desc, stats }) {
+export default function WhyAdvaitGreen({ title, highlight, desc, stats = [] }) {
   return (
-    <section className="py-14 sm:py-16 lg:py-24" style={{ backgroundColor: "var(--color-secondary-50)" }}>
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-        <div className="grid lg:grid-cols-[0.95fr_1.15fr] gap-10 lg:gap-16 items-start">
+    <section className="relative py-16 lg:py-24 overflow-hidden bg-primary-900">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/home_bg.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-15" />
+      <div className="absolute inset-0 bg-gradient-to-br from-primary-950/95 via-primary-900/90 to-primary-700/80" />
 
-          {/* Left: heading */}
-          <div className="lg:sticky lg:top-28">
-            <p className="font-mono text-xs uppercase tracking-[0.09em] mb-4" style={{ color: "var(--color-accent-500)" }}>
-              Why Us
-            </p>
-            <motion.h2
-              initial={{ opacity: 0, y: 18 }}
+      <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-16 items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
+        >
+          <p className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-300 mb-3">
+            <span className="h-[2px] w-7 rounded-full bg-accent-500" />
+            Why Choose Us
+          </p>
+          <h2 className="font-heading text-[1.75rem] sm:text-4xl lg:text-[2.6rem] font-bold tracking-tight leading-[1.15] text-white">
+            {title} <span className="text-accent-400">{highlight}</span>
+          </h2>
+          <p className="mt-5 text-white/75 leading-relaxed max-w-[50ch]">{desc}</p>
+        </motion.div>
+
+        <div className="grid grid-cols-2 gap-4 sm:gap-5">
+          {stats.map((row, i) => (
+            <motion.div
+              key={`${row.label}-${i}`}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
-              className="font-heading text-[30px] sm:text-4xl lg:text-[3.2rem] font-semibold tracking-tight leading-[1.06] mb-5"
-              style={{ color: "var(--color-primary-950)" }}
+              viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+              transition={{ duration: 0.4, delay: Math.min(i, 5) * 0.06, ease: [0.2, 0, 0, 1] }}
+              className="group rounded-2xl bg-white/[0.07] border border-white/15 backdrop-blur-sm p-5 sm:p-6 hover:bg-white/[0.12] hover:border-accent-400/50 transition-colors"
             >
-              {title}{" "}
-              <span style={{ color: "var(--color-accent-600)" }}>{highlight}</span>
-            </motion.h2>
-            <p className="text-[15px] sm:text-base leading-relaxed max-w-[46ch]" style={{ color: "var(--color-secondary-600)" }}>
-              {desc}
-            </p>
-          </div>
-
-          {/* Right: divided stat rows */}
-          <div>
-            {stats.map((row, i) => (
-              <motion.div
-                key={`${row.label}-${i}`}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "0px 0px -40px 0px" }}
-                transition={{ duration: 0.4, delay: Math.min(i, 5) * 0.05, ease: [0.2, 0, 0, 1] }}
-                className="group flex items-baseline gap-5 sm:gap-8 py-4 sm:py-5 transition-colors duration-300"
-                style={{
-                  borderTop: "1px solid var(--color-secondary-200)",
-                  borderBottom: i === stats.length - 1 ? "1px solid var(--color-secondary-200)" : "none",
-                }}
-              >
-                <span
-                  className="font-heading text-xl sm:text-2xl lg:text-[1.75rem] font-bold tracking-tight shrink-0 tabular-nums transition-colors duration-300 group-hover:text-[color:var(--color-accent-600)]"
-                  style={{ color: "var(--color-primary-700)", minWidth: "7.5rem" }}
-                >
-                  {row.stat}
-                </span>
-                <span
-                  className="text-sm sm:text-[15px] leading-snug"
-                  style={{ color: "var(--color-secondary-700)" }}
-                >
-                  {row.label}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="ml-auto h-px w-0 self-center transition-all duration-300 group-hover:w-10 shrink-0"
-                  style={{ backgroundColor: "var(--color-accent-500)" }}
-                />
-              </motion.div>
-            ))}
-          </div>
+              <p className="font-heading text-2xl sm:text-3xl lg:text-[2.1rem] font-bold tracking-tight text-accent-400 tabular-nums leading-none">
+                {row.stat}
+              </p>
+              <span className="block h-[3px] w-8 rounded-full bg-accent-500/70 my-3 transition-all group-hover:w-14" />
+              <p className="text-sm text-white/80 leading-snug">{row.label}</p>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

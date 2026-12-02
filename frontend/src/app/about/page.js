@@ -1,13 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowRight, ShieldCheck, Eye, Search, Lock, BarChart3, Target, Recycle, Users, TreePine, GraduationCap, Wrench, Cpu, Zap, Factory, Truck, CheckCircle, ChevronRight, FileCheck, Headset, MapPin, Building2, Scale, Quote,
+  ArrowRight, ShieldCheck, Eye, Search, Lock, BarChart3, Target, Recycle, Users, TreePine, GraduationCap, Wrench, Cpu, Zap, Factory, Truck, CheckCircle2, ChevronDown, FileCheck, Headset, MapPin, Building2, Scale, Quote,
 } from "lucide-react";
 import { services } from "@/data/services";
 import HorizontalShowcase from "@/components/sections/HorizontalShowcase";
+import PageBanner from "@/components/ui/PageBanner";
+import SectionHeading from "@/components/ui/SectionHeading";
+import PillLink from "@/components/ui/PillLink";
 
 const values = [
   { icon: ShieldCheck, title: "Legitimacy First", desc: "We only do what our authorisations permit us to do. No exceptions, whatever the tonnage." },
@@ -16,7 +19,6 @@ const values = [
   { icon: Search, title: "Transparency", desc: "Our clients see the recovery logic behind our pricing." },
   { icon: BarChart3, title: "Continuous Recovery", desc: "Every process line is reviewed against one question: what are we still losing?" },
 ];
-
 
 const infrastructure = [
   {
@@ -45,20 +47,12 @@ const infrastructure = [
   },
 ];
 
-
 const csr = [
   { icon: GraduationCap, title: "Awareness Drives", desc: "At schools, colleges and residential societies on household e-waste segregation." },
   { icon: Users, title: "Collection Camps", desc: "With corporate partners, RWAs and municipal bodies." },
   { icon: Wrench, title: "Skill Training", desc: "For informal sector workers transitioning into formal recycling roles." },
   { icon: TreePine, title: "Facility Greening", desc: "Tree plantation and environmental restoration at our facility." },
 ];
-
-/**
- * Background media for the Vision & Mission band. Set to null to remove it.
- * The supplied artwork is light, so the band is styled light: dark type on a
- * soft white veil rather than white type on a dark one.
- */
-const visionMissionBg = "/images/backgorund-img.webp";
 
 const visionPoints = [
   "A resource economy where reaching end-of-life is a stage in a material's journey — never the end of it.",
@@ -80,8 +74,6 @@ const serviceShowcase = services.map((svc) => ({
   image: svc.image,
   href: svc.href,
 }));
-
-
 
 /** Quick facts shown beneath the "Who We Are" narrative. */
 const whoWeAreFacts = [
@@ -130,26 +122,16 @@ const glanceStats = [
   { value: "Pan-India", label: "Collection Coverage", icon: MapPin },
 ];
 
+const fadeUp = {
+  hidden: { opacity: 0, y: 28 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.08, duration: 0.55, ease: [0.2, 0, 0, 1] },
+  }),
+};
 
-
-/**
- * Rotating hero. Replaces the previous single stock photo, which showed a road
- * map and camera and had nothing to do with recycling.
- */
-const heroSlides = [
-  {
-    image: "/images/E-West-Managment-2.webp",
-    caption: "Skilled Manual De-Manufacturing",
-  },
-  {
-    image: "/images/E-West-Managment-5.webp",
-    caption: "Material Handling at Scale",
-  },
-  {
-    image: "/images/E-West-Managment-1.webp",
-    caption: "Recovering What Others Discard",
-  },
-];
+const reveal = { initial: "hidden", whileInView: "visible", viewport: { once: true, margin: "-60px" }, variants: fadeUp };
 
 /**
  * Infrastructure accordion. Opens on hover on pointer devices and on tap/click
@@ -159,42 +141,34 @@ function InfrastructureAccordion() {
   const [active, setActive] = useState(0);
 
   return (
-    <div>
+    <div className="space-y-3">
       {infrastructure.map((infra, i) => {
         const open = active === i;
         return (
           <div
             key={infra.title}
             onMouseEnter={() => setActive(i)}
-            style={{ borderTop: "1px solid var(--color-secondary-200)" }}
-            className={i === infrastructure.length - 1 ? "border-b" : ""}
+            className={`rounded-2xl bg-white border transition-all duration-300 ${
+              open ? "border-accent-400 shadow-lg" : "border-secondary-100 shadow-card"
+            }`}
           >
             <button
               type="button"
               onClick={() => setActive(open ? -1 : i)}
               aria-expanded={open}
-              className="w-full flex items-center gap-4 py-5 sm:py-6 text-left cursor-pointer"
+              className="w-full flex items-center gap-4 px-5 py-4 sm:px-6 sm:py-5 text-left cursor-pointer"
             >
-              <ChevronRight
-                size={18}
-                className="shrink-0 transition-transform duration-300"
-                style={{
-                  color: open ? "var(--color-accent-600)" : "var(--color-secondary-400)",
-                  transform: open ? "rotate(90deg)" : "rotate(0deg)",
-                }}
-                aria-hidden="true"
-              />
               <span
-                className="font-heading text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight transition-colors duration-300"
-                style={{ color: open ? "var(--color-primary-950)" : "var(--color-secondary-700)" }}
+                className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                  open ? "bg-accent-600 text-white" : "bg-primary-50 text-primary-600"
+                }`}
               >
-                {infra.title}
+                <infra.icon size={21} aria-hidden="true" />
               </span>
-              <infra.icon
+              <span className="font-heading text-lg sm:text-xl font-bold text-primary-800">{infra.title}</span>
+              <ChevronDown
                 size={20}
-                strokeWidth={1.6}
-                className="ml-auto shrink-0 transition-opacity duration-300"
-                style={{ color: "var(--color-primary-500)", opacity: open ? 1 : 0.35 }}
+                className={`ml-auto shrink-0 transition-transform duration-300 ${open ? "rotate-180 text-accent-600" : "text-secondary-400"}`}
                 aria-hidden="true"
               />
             </button>
@@ -208,18 +182,15 @@ function InfrastructureAccordion() {
                   transition={{ duration: 0.34, ease: [0.2, 0, 0, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="pl-[34px] pr-2 pb-6">
-                    <p className="text-sm leading-relaxed mb-4" style={{ color: "var(--color-secondary-600)" }}>
-                      {infra.desc}
-                    </p>
+                  <div className="px-5 sm:px-6 pb-6 sm:pl-[84px]">
+                    <p className="text-sm leading-relaxed text-secondary-600 mb-4">{infra.desc}</p>
                     <ul className="flex flex-wrap gap-2">
                       {infra.items.map((item) => (
                         <li
                           key={item}
-                          className="inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-xs"
-                          style={{ borderColor: "var(--color-secondary-200)", color: "var(--color-secondary-700)" }}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-accent-50 border border-accent-100 px-3 py-1.5 text-xs font-medium text-primary-800"
                         >
-                          <CheckCircle size={12} style={{ color: "var(--color-primary-500)" }} />
+                          <CheckCircle2 size={13} className="text-accent-600" />
                           {item}
                         </li>
                       ))}
@@ -235,273 +206,124 @@ function InfrastructureAccordion() {
   );
 }
 
-/** Translucent card used by the Vision & Mission band. */
-function GlassCard({ text, index }) {
+/** Vision / Mission card. */
+function PurposeCard({ icon: Icon, label, tagline, points, tone, index }) {
+  const green = tone === "green";
   return (
     <motion.div
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -40px 0px" }}
-      transition={{ duration: 0.45, delay: index * 0.09, ease: [0.2, 0, 0, 1] }}
-      className="rounded-xl p-5 sm:p-6 flex items-center transition-all duration-300 hover:-translate-y-1"
-      style={{
-        backgroundColor: "rgba(255,255,255,0.72)",
-        border: "1px solid var(--color-secondary-200)",
-        backdropFilter: "blur(10px)",
-        WebkitBackdropFilter: "blur(10px)",
-        boxShadow: "0 2px 6px rgba(1,63,93,0.05), 0 12px 30px rgba(1,63,93,0.06)",
-        minHeight: "170px",
-      }}
+      {...reveal}
+      custom={index}
+      className={`group relative bg-white rounded-2xl p-7 sm:p-9 shadow-card hover:shadow-xl transition-shadow border-t-4 ${
+        green ? "border-accent-500" : "border-primary-600"
+      }`}
     >
-      <p className="text-[13px] sm:text-sm leading-relaxed text-center w-full" style={{ color: "var(--color-secondary-700)" }}>
-        {text}
-      </p>
+      <div className="flex items-center gap-4 mb-6">
+        <span
+          className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 transition-colors ${
+            green
+              ? "bg-accent-50 text-accent-700 group-hover:bg-accent-600 group-hover:text-white"
+              : "bg-primary-50 text-primary-600 group-hover:bg-primary-700 group-hover:text-white"
+          }`}
+        >
+          <Icon size={30} />
+        </span>
+        <div>
+          <h3 className="font-heading text-2xl sm:text-3xl font-bold text-primary-800 leading-tight">{label}</h3>
+          <p className="font-heading text-sm sm:text-base font-semibold text-accent-700 mt-1">{tagline}</p>
+        </div>
+      </div>
+      <ul className="space-y-4">
+        {points.map((p) => (
+          <li key={p} className="flex items-start gap-3 text-[15px] leading-relaxed text-secondary-600">
+            <CheckCircle2 size={19} className="text-accent-600 shrink-0 mt-0.5" />
+            {p}
+          </li>
+        ))}
+      </ul>
     </motion.div>
   );
 }
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i = 0) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.1, duration: 0.5, ease: [0.2, 0, 0, 1] },
-  }),
-};
-
 export default function AboutPage() {
-  const [current, setCurrent] = useState(0);
-  const timerRef = useRef(null);
-
-  useEffect(() => {
-    timerRef.current = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % heroSlides.length);
-    }, 6000);
-    return () => clearInterval(timerRef.current);
-  }, []);
-
-  const activeSlide = heroSlides[current];
-
   return (
     <>
-      {/* ── HERO ── */}
-      <section className="relative h-screen min-h-[600px] bg-primary-950 overflow-hidden flex items-end sm:items-center pb-16 sm:pb-0">
-        {/* Background — cross-fading slides */}
-        <AnimatePresence mode="sync">
-          <motion.img
-            key={activeSlide.image}
-            src={activeSlide.image}
-            alt=""
-            initial={{ opacity: 0, scale: 1.06 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.1, ease: "easeInOut" }}
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        </AnimatePresence>
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-black/55" />
+      <PageBanner
+        title="Built on a Simple Belief: Nothing Is Waste Until It Is Wasted."
+        eyebrow="About Advait Green"
+        subtitle="An authorised recycling company built for India's next decade of electronic, plastic and battery waste."
+        image="/images/E-West-Managment-5.webp"
+        breadcrumbs={[{ label: "About Us" }]}
+      >
+        <PillLink href="/contact" variant="green">
+          Contact Us <ArrowRight size={16} />
+        </PillLink>
+        <PillLink href="/schedule-pickup" variant="ghost">
+          <Truck size={16} /> Schedule a Free Pickup
+        </PillLink>
+      </PageBanner>
 
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 w-full pt-28 sm:pt-0">
-          <div className="max-w-[640px]">
-            <nav className="flex items-center gap-2 text-xs mb-6 sm:mb-8">
-              <Link href="/" className="text-white/60 hover:text-white transition-colors">Home</Link>
-              <ChevronRight size={12} className="text-white/30" />
-              <span style={{ color: "var(--color-accent-400)" }}>About Us</span>
-            </nav>
-            <motion.p
-              initial={{ opacity: 0, x: -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4 }}
-              className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.09em] text-white/70 mb-3 sm:mb-4"
-            >
-              About Advait Green
-            </motion.p>
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.05 }}
-              className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-white leading-[1.1] sm:leading-[1.06] tracking-tight mb-4 sm:mb-5"
-            >
-              Built on a Simple Belief: Nothing Is Waste Until It Is Wasted.
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-white text-sm sm:text-base lg:text-lg leading-relaxed max-w-[52ch] mb-6 sm:mb-8"
-            >
-              An authorised recycling company built for India's next decade of electronic, plastic and battery waste.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.18 }}
-              className="flex flex-col sm:flex-row gap-3"
-            >
-              <Link
-                href="/schedule-pickup"
-                className="inline-flex items-center justify-center gap-2 bg-accent-600 hover:bg-accent-700 px-6 py-3 rounded text-sm font-semibold transition-colors"
-                style={{ color: "#fff" }}
-              >
-                Schedule a Free Pickup <ArrowRight size={15} />
-              </Link>
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded text-sm font-semibold transition-colors"
-                style={{ color: "#fff", border: "1px solid rgba(255,255,255,0.25)" }}
-              >
-                Contact Us
-              </Link>
+      {/* ── WHO WE ARE (image left, text right) ── */}
+      <section className="py-16 lg:py-24 bg-white">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            <motion.div {...reveal} className="relative">
+              <div className="relative aspect-[4/3.6] rounded-3xl overflow-hidden shadow-xl">
+                <Image
+                  src="/images/E-West-Managment-2.webp"
+                  alt="Manual de-manufacturing at the Advait Green facility"
+                  fill
+                  sizes="(min-width:1024px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="hidden sm:block absolute -top-5 -left-5 w-28 h-28 rounded-2xl bg-accent-100 -z-10" />
+              <div className="absolute -bottom-6 right-4 sm:-right-4 lg:-right-8 bg-white rounded-2xl p-4 pr-6 shadow-xl flex items-center gap-4">
+                <span className="relative w-[88px] h-[50px] shrink-0">
+                  <Image src="/images/ADVAIT_Logo.webp" alt="" fill sizes="88px" className="object-contain" />
+                </span>
+                <div className="border-l border-secondary-100 pl-4">
+                  <p className="font-heading font-bold text-primary-800 leading-tight">Incorporated 2019</p>
+                  <p className="text-xs text-secondary-500">Vamaj, Mahesana</p>
+                </div>
+              </div>
             </motion.div>
 
-            {/* Slide indicators */}
-            <div className="flex items-center gap-3 mt-10">
-              <div className="flex gap-2">
-                {heroSlides.map((slide, i) => (
-                  <button
-                    key={slide.image}
-                    onClick={() => {
-                      setCurrent(i);
-                      clearInterval(timerRef.current);
-                      timerRef.current = setInterval(() => {
-                        setCurrent((prev) => (prev + 1) % heroSlides.length);
-                      }, 6000);
-                    }}
-                    aria-label={`Show slide ${i + 1}: ${slide.caption}`}
-                    aria-current={i === current}
-                    className={`h-[3px] rounded-full transition-all duration-500 ${
-                      i === current ? "w-10 bg-accent-400" : "w-5 bg-white/25 hover:bg-white/50"
-                    }`}
-                  />
-                ))}
-              </div>
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={activeSlide.caption}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.35 }}
-                  className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.09em] text-white/55"
-                >
-                  {activeSlide.caption}
-                </motion.span>
-              </AnimatePresence>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── WHO WE ARE ── */}
-      <section className="py-12 sm:py-16 lg:py-24" style={{ backgroundColor: "#ffffff" }}>
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-14 items-start lg:items-center">
-
-            {/* ── Left: the narrative ── */}
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.09em] mb-4" style={{ color: "var(--color-accent-500)" }}>
-                Who We Are
+            <motion.div {...reveal} custom={1}>
+              <SectionHeading eyebrow="Who We Are" title="A Recycling Company Built for India's Next Decade of Waste" align="left" />
+              <p className="mt-4 font-heading text-base sm:text-lg font-bold text-accent-700">
+                CPCB &amp; GPCB Authorised Recycler From Mahesana, Gujarat
+              </p>
+              <p className="mt-4 text-secondary-600 leading-relaxed">
+                Advait Green Recycling Private Limited was established with a clear intent — to build formal, traceable recycling capacity in a sector still dominated by informal handling.
+              </p>
+              <p className="mt-4 text-secondary-600 leading-relaxed">
+                Today we operate an integrated facility at Vamaj, Mahesana (Gujarat), authorised by the Gujarat Pollution Control Board to handle electronic waste and plastic waste. We serve organisations across India, from single-site SMEs to multi-location enterprises with quarterly decommissioning cycles.
               </p>
 
-              <motion.h2
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}
-                className="font-heading text-[28px] sm:text-4xl lg:text-[3rem] font-semibold tracking-tight leading-[1.12] mb-4"
-                style={{ color: "var(--color-primary-950)" }}
-              >
-                A Recycling Company Built for India's Next Decade of Waste
-              </motion.h2>
-
-              <motion.p
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={1}
-                className="font-heading text-base sm:text-lg font-bold mb-6"
-                style={{ color: "var(--color-primary-700)" }}
-              >
-                CPCB &amp; GPCB Authorised Recycler From Mahesana, Gujarat
-              </motion.p>
-
-              <motion.p
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={2}
-                className="text-[15px] sm:text-base leading-relaxed mb-5"
-                style={{ color: "var(--color-secondary-700)" }}
-              >
-                Advait Green Recycling Private Limited was established with a clear intent — to build formal, traceable recycling capacity in a sector still dominated by informal handling.
-              </motion.p>
-
-              <motion.p
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={3}
-                className="text-[15px] sm:text-base leading-relaxed mb-6"
-                style={{ color: "var(--color-secondary-700)" }}
-              >
-                Today we operate an integrated facility at Vamaj, Mahesana (Gujarat), authorised by the Gujarat Pollution Control Board to handle electronic waste and plastic waste. We serve organisations across India, from single-site SMEs to multi-location enterprises with quarterly decommissioning cycles.
-              </motion.p>
-
-              {/* The name's meaning — the brand's core idea */}
-              <motion.blockquote
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={4}
-                className="relative rounded-xl p-5 sm:p-6 overflow-hidden"
-                style={{ backgroundColor: "var(--color-primary-700)" }}
-              >
-                <Quote
-                  size={64}
-                  strokeWidth={1}
-                  className="absolute -top-1 -right-1 pointer-events-none"
-                  style={{ color: "rgba(255,255,255,0.07)" }}
-                  aria-hidden="true"
-                />
-                <p className="relative font-heading text-lg sm:text-xl leading-snug font-semibold" style={{ color: "#ffffff" }}>
-                  Anyone can make waste disappear.{" "}
-                  <span style={{ color: "var(--color-accent-400)" }}>
-                    The work is proving where it went.
-                  </span>
+              <blockquote className="relative mt-6 rounded-2xl bg-primary-800 p-5 sm:p-6 overflow-hidden border-l-4 border-accent-500">
+                <Quote size={64} strokeWidth={1} className="absolute -top-1 -right-1 text-white/10 pointer-events-none" aria-hidden="true" />
+                <p className="relative font-heading text-lg sm:text-xl leading-snug font-bold text-white">
+                  Anyone can make waste disappear. <span className="text-accent-400">The work is proving where it went.</span>
                 </p>
-              </motion.blockquote>
-            </div>
-
-            {/* ── Right: brand mark ── */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, ease: [0.2, 0, 0, 1] }}
-              className="relative flex flex-col items-center justify-center px-6 py-10 lg:py-14"
-              style={{ minHeight: "280px" }}
-            >
-              <img
-                src="/images/ADVAIT_Logo.webp"
-                alt="Advait Green Recycling Private Limited"
-                className="relative w-[78%] max-w-[520px] object-contain"
-              />
-
-              <span
-                className="mt-5 font-mono text-[10px] uppercase tracking-[0.14em] text-center"
-                style={{ color: "var(--color-secondary-400)" }}
-              >
-                Incorporated 2019 · Vamaj, Mahesana
-              </span>
+              </blockquote>
             </motion.div>
           </div>
 
           {/* Quick facts */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10 lg:mt-14">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-14 lg:mt-20">
             {whoWeAreFacts.map((f, i) => (
               <motion.div
                 key={f.label}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="flex items-center gap-3 rounded-xl border p-4"
-                style={{ borderColor: "var(--color-secondary-200)", backgroundColor: "var(--color-secondary-50)" }}
+                {...reveal}
+                custom={i}
+                className="group flex items-center gap-4 rounded-2xl bg-secondary-50 border border-secondary-100 p-5 hover:bg-white hover:shadow-lg transition-all"
               >
-                <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: "var(--color-primary-50)", border: "1px solid var(--color-primary-200)" }}
-                >
-                  <f.icon size={19} strokeWidth={1.7} style={{ color: "var(--color-primary-600)" }} />
-                </div>
+                <span className="w-12 h-12 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center shrink-0 group-hover:bg-accent-600 group-hover:text-white transition-colors">
+                  <f.icon size={21} />
+                </span>
                 <div>
-                  <p className="text-[13px] font-semibold leading-tight" style={{ color: "var(--color-primary-950)" }}>{f.label}</p>
-                  <p className="text-[11px] mt-0.5" style={{ color: "var(--color-secondary-500)" }}>{f.sub}</p>
+                  <p className="font-heading font-bold text-primary-800 leading-tight">{f.label}</p>
+                  <p className="text-sm text-secondary-500 mt-0.5">{f.sub}</p>
                 </div>
               </motion.div>
             ))}
@@ -510,385 +332,158 @@ export default function AboutPage() {
       </section>
 
       {/* ── AT A GLANCE ── */}
-      <section className="py-10 sm:py-12" style={{ backgroundColor: "var(--color-primary-900)" }}>
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 max-w-[1100px] mx-auto">
+      <section className="relative py-14 lg:py-16 overflow-hidden bg-primary-900">
+        <div className="absolute inset-0 bg-gradient-to-r from-primary-950 via-primary-900 to-primary-700" />
+        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {glanceStats.map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: i * 0.08 }}
-                className="text-center"
-              >
-                <stat.icon size={22} strokeWidth={1.6} className="mx-auto mb-3" style={{ color: "var(--color-accent-400)" }} />
-                <p className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight mb-1.5" style={{ color: "#ffffff" }}>
-                  {stat.value}
-                </p>
-                <p className="text-xs sm:text-sm leading-snug" style={{ color: "var(--color-primary-200)" }}>
-                  {stat.label}
-                </p>
+              <motion.div key={stat.label} {...reveal} custom={i} className="text-center lg:border-r lg:last:border-r-0 border-white/10">
+                <span className="mx-auto mb-4 w-14 h-14 rounded-full bg-accent-500 text-white flex items-center justify-center shadow-lg">
+                  <stat.icon size={24} />
+                </span>
+                <p className="font-heading text-3xl lg:text-4xl font-bold tracking-tight text-white mb-1">{stat.value}</p>
+                <p className="text-sm text-white/70">{stat.label}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── WHY ADVAIT GREEN ── */}
-      <section className="py-14 sm:py-16 lg:py-24" style={{ backgroundColor: "var(--color-secondary-50)" }}>
+      {/* ── VISION & MISSION ── */}
+      <section className="py-16 lg:py-24 bg-secondary-50">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          {/* Floating white panel — matches the homepage "Why Choose Us" band */}
-          <div
-            className="rounded-[24px] sm:rounded-[32px] bg-white px-5 sm:px-10 lg:px-16 py-12 sm:py-14 lg:py-20"
-            style={{ boxShadow: "0 2px 6px rgba(1,63,93,0.05), 0 20px 50px rgba(1,63,93,0.07)" }}
-          >
-            <div className="text-center max-w-[860px] mx-auto mb-12 lg:mb-16">
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4 }}
-                className="font-mono text-xs uppercase tracking-[0.09em] mb-4"
-                style={{ color: "var(--color-accent-500)" }}
-              >
-                Why Advait Green
-              </motion.p>
-
-              <motion.h2
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.06 }}
-                className="font-heading text-[26px] sm:text-4xl lg:text-[2.9rem] font-semibold tracking-tight leading-[1.14]"
-                style={{ color: "var(--color-primary-950)" }}
-              >
-                What Actually{" "}
-                <span style={{ color: "var(--color-accent-600)" }}>Separates Us</span>
-              </motion.h2>
-
-              <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.12 }}
-                className="text-sm sm:text-base leading-relaxed mt-5"
-                style={{ color: "var(--color-secondary-600)" }}
-              >
-                None of these are positioning statements. Each one shows up somewhere a client can check it — on a certificate, in a weighbridge record, or from the person whose name is on the manifest.
-              </motion.p>
-            </div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 lg:gap-x-10 gap-y-11 lg:gap-y-14 max-w-[1080px] mx-auto">
-              {whyUs.map((item, i) => (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "0px 0px -40px 0px" }}
-                  transition={{ duration: 0.45, delay: (i % 3) * 0.08, ease: [0.2, 0, 0, 1] }}
-                  className="group flex flex-col items-center text-center"
-                >
-                  <div
-                    className="w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] rounded-2xl flex items-center justify-center mb-5 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md"
-                    style={{
-                      backgroundColor: "var(--color-primary-50)",
-                      border: "1px solid var(--color-primary-100)",
-                    }}
-                  >
-                    <item.icon
-                      size={30}
-                      strokeWidth={1.6}
-                      className="transition-transform duration-300 group-hover:scale-110"
-                      style={{ color: "var(--color-primary-600)" }}
-                    />
-                  </div>
-
-                  <h4
-                    className="font-heading text-[17px] font-bold tracking-tight mb-2.5"
-                    style={{ color: "var(--color-primary-950)" }}
-                  >
-                    {item.title}
-                  </h4>
-
-                  <p
-                    className="text-sm leading-relaxed max-w-[300px]"
-                    style={{ color: "var(--color-secondary-600)" }}
-                  >
-                    {item.desc}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
+          <SectionHeading eyebrow="Our Purpose" title="Vision & Mission" className="mb-12" />
+          <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
+            <PurposeCard icon={Eye} label="Our Vision" tagline="A Circular Economy, Made Practical" points={visionPoints} tone="navy" index={0} />
+            <PurposeCard icon={Target} label="Our Mission" tagline="Documented Recovery, Every Consignment" points={missionPoints} tone="green" index={1} />
           </div>
         </div>
       </section>
 
-      {/* ── VISION & MISSION ── */}
-      <section className="relative py-16 sm:py-20 lg:py-28 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
-        {/* Background media slot — renders only when visionMissionBg is set */}
-        {visionMissionBg && (
-          <img
-            src={visionMissionBg}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover"
+      {/* ── WHY ADVAIT GREEN ── */}
+      <section className="py-16 lg:py-24 bg-white">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+          <SectionHeading
+            eyebrow="Why Advait Green"
+            title="What Actually Separates Us"
+            intro="None of these are positioning statements. Each one shows up somewhere a client can check it — on a certificate, in a weighbridge record, or from the person whose name is on the manifest."
+            className="mb-12"
           />
-        )}
-        {/* Light veil — keeps type legible over the busier corners of the artwork */}
-        <div aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ backgroundColor: "rgba(255,255,255,0.42)" }} />
-
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 space-y-12 lg:space-y-20">
-
-          {/* ── Vision: heading left, cards right ── */}
-          <div className="grid lg:grid-cols-[0.85fr_2fr] gap-8 lg:gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -24 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
-            >
-              <div
-                className="relative w-[76px] h-[76px] sm:w-[86px] sm:h-[86px] rounded-2xl flex items-center justify-center mb-6"
-                style={{
-                  background: "linear-gradient(145deg, #ffffff 0%, var(--color-primary-50) 100%)",
-                  border: "1px solid var(--color-primary-200)",
-                  boxShadow: "0 2px 6px rgba(1,63,93,0.06), 0 14px 34px rgba(1,63,93,0.10)",
-                }}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {whyUs.map((item, i) => (
+              <motion.div
+                key={item.title}
+                {...reveal}
+                custom={i % 3}
+                className="group bg-white rounded-2xl p-7 shadow-card hover:shadow-xl border border-secondary-100 border-b-4 border-b-transparent hover:border-b-accent-500 hover:-translate-y-1 transition-all duration-300"
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-2xl"
-                  style={{ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.9)" }}
-                />
-                <Eye size={38} strokeWidth={1.5} style={{ color: "var(--color-primary-600)" }} />
-              </div>
-              <h3 className="font-heading text-[38px] sm:text-5xl lg:text-[4.1rem] font-semibold tracking-tight leading-[1.02]" style={{ color: "var(--color-primary-950)" }}>
-                Our Vision
-              </h3>
-              <p className="font-heading text-lg sm:text-xl mt-4" style={{ color: "var(--color-accent-600)" }}>
-                A Circular Economy, Made Practical
-              </p>
-            </motion.div>
-
-            <div className="grid sm:grid-cols-3 gap-4 lg:gap-5">
-              {visionPoints.map((text, i) => (
-                <GlassCard key={i} index={i} text={text} />
-              ))}
-            </div>
+                <span className="w-14 h-14 rounded-full bg-accent-50 text-accent-700 flex items-center justify-center mb-5 group-hover:bg-accent-600 group-hover:text-white transition-colors">
+                  <item.icon size={26} />
+                </span>
+                <h3 className="font-heading text-lg font-bold text-primary-800 mb-2">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-secondary-600">{item.desc}</p>
+              </motion.div>
+            ))}
           </div>
+        </div>
+      </section>
 
-          {/* ── Mission: cards left, heading right ── */}
-          <div className="grid lg:grid-cols-[2fr_0.85fr] gap-8 lg:gap-12 items-center">
-            <div className="grid sm:grid-cols-3 gap-4 lg:gap-5 order-2 lg:order-1">
-              {missionPoints.map((text, i) => (
-                <GlassCard key={i} index={i} text={text} />
-              ))}
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 24 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
-              className="order-1 lg:order-2 lg:text-right"
-            >
-              <div
-                className="relative w-[76px] h-[76px] sm:w-[86px] sm:h-[86px] rounded-2xl flex items-center justify-center mb-6 lg:ml-auto"
-                style={{
-                  background: "linear-gradient(145deg, #ffffff 0%, var(--color-accent-50) 100%)",
-                  border: "1px solid var(--color-accent-200)",
-                  boxShadow: "0 2px 6px rgba(22,168,0,0.07), 0 14px 34px rgba(22,168,0,0.12)",
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-2xl"
-                  style={{ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.9)" }}
-                />
-                <Target size={38} strokeWidth={1.5} style={{ color: "var(--color-accent-600)" }} />
-              </div>
-              <h3 className="font-heading text-[38px] sm:text-5xl lg:text-[4.1rem] font-semibold tracking-tight leading-[1.02]" style={{ color: "var(--color-primary-950)" }}>
-                Our Mission
-              </h3>
-              <p className="font-heading text-lg sm:text-xl mt-4" style={{ color: "var(--color-accent-600)" }}>
-                Documented Recovery, Every Consignment
+      {/* ── INFRASTRUCTURE (text + accordion left, image right) ── */}
+      <section className="py-16 lg:py-24 bg-secondary-50">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+          <motion.div {...reveal}>
+            <SectionHeading
+              eyebrow="Capability"
+              title="Infrastructure & Facility"
+              intro="Engineered for recovery, not just disposal — different fractions need different treatment to retain their value."
+              align="left"
+              className="mb-8"
+            />
+            <InfrastructureAccordion />
+          </motion.div>
+          <motion.div {...reveal} custom={1} className="relative lg:sticky lg:top-36">
+            <div className="relative aspect-[4/4.4] rounded-3xl overflow-hidden shadow-xl">
+              <Image
+                src="/images/E-West-Managment-1.webp"
+                alt="Circuit boards recovered at the facility"
+                fill
+                sizes="(min-width:1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary-950/70 via-transparent to-transparent" />
+              <p className="absolute bottom-6 left-6 right-6 font-heading text-xl sm:text-2xl font-bold text-white leading-snug">
+                Recovering What Others Discard
               </p>
-            </motion.div>
-          </div>
+            </div>
+            <div className="absolute -top-6 right-6 bg-primary-800 text-white rounded-2xl p-4 shadow-xl flex items-center gap-3">
+              <span className="w-11 h-11 rounded-full bg-accent-500 flex items-center justify-center">
+                <ShieldCheck size={22} />
+              </span>
+              <div>
+                <p className="font-heading font-bold leading-tight">GPCB Authorised</p>
+                <p className="text-xs text-white/70">E-waste & plastic waste</p>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
       {/* ── CORE VALUES ── */}
-      <section className="relative py-16 sm:py-20 lg:py-28 overflow-hidden" style={{ backgroundColor: "var(--color-primary-950)" }}>
-        {/* Faint grid texture */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-[0.05] pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-          }}
-        />
+      <section className="relative py-16 lg:py-24 overflow-hidden bg-primary-900">
+        <Image src="/images/home_bg.webp" alt="" fill sizes="100vw" className="object-cover opacity-15" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-950/90 via-primary-900/85 to-primary-700/80" />
 
         <div className="relative">
-          {/* Heading — left aligned, display scale */}
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 mb-10 lg:mb-14">
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4 }}
-              className="font-mono text-xs uppercase tracking-[0.09em] mb-4"
-              style={{ color: "var(--color-accent-400)" }}
-            >
-              What Guides Us
-            </motion.p>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.55, delay: 0.06, ease: [0.2, 0, 0, 1] }}
-              className="font-heading text-[34px] sm:text-5xl lg:text-[4rem] font-semibold tracking-tight leading-[1.04] text-white max-w-[16ch]"
-            >
-              Our Core Values
-            </motion.h2>
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 mb-12">
+            <SectionHeading eyebrow="What Guides Us" title="Our Core Values" tone="dark" />
           </div>
 
           {/* Card rail — duplicated once and translated -50%, so it loops seamlessly */}
           <div className="relative">
             <div className="overflow-hidden marquee-rail">
-              <div className="flex gap-4 sm:gap-5 w-max marquee-x pb-2">
+              <div className="flex gap-5 w-max marquee-x px-5 pb-2">
                 {[...values, ...values].map((val, i) => (
                   <article
                     key={`${val.title}-${i}`}
                     aria-hidden={i >= values.length}
-                    className="group relative shrink-0 rounded-2xl p-7 sm:p-8 flex flex-col overflow-hidden transition-colors duration-300 hover:border-white/30 w-[270px] sm:w-[320px] lg:w-[340px]"
-                    style={{
-                      border: "1px solid rgba(255,255,255,0.14)",
-                      minHeight: "380px",
-                    }}
+                    className="group relative shrink-0 rounded-2xl p-7 sm:p-8 flex flex-col w-[270px] sm:w-[310px] min-h-[300px] bg-white/[0.07] border border-white/15 backdrop-blur-sm hover:bg-white/[0.12] transition-colors"
                   >
-                    {/* Soft fill that warms the card on hover */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                      style={{
-                        background:
-                          "radial-gradient(420px circle at 50% 0%, rgba(57,217,0,0.10), transparent 70%)",
-                      }}
-                    />
-                    <val.icon
-                      size={40}
-                      strokeWidth={1.1}
-                      className="relative transition-transform duration-300 group-hover:-translate-y-1"
-                      style={{ color: "var(--color-accent-400)" }}
-                    />
-
-                    <h3 className="relative font-heading text-xl sm:text-2xl font-semibold text-white mt-8 mb-4 leading-tight">
-                      {val.title}
-                    </h3>
-
-                    <p className="relative text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.62)" }}>
-                      {val.desc}
-                    </p>
-
-                    <span
-                      aria-hidden="true"
-                      className="relative mt-auto mb-0 block h-px w-10 transition-all duration-300 group-hover:w-20"
-                      style={{ backgroundColor: "var(--color-accent-500)" }}
-                    />
+                    <span className="w-14 h-14 rounded-full bg-accent-500 text-white flex items-center justify-center shadow-lg">
+                      <val.icon size={26} />
+                    </span>
+                    <h3 className="font-heading text-xl font-bold text-white mt-6 mb-3 leading-tight">{val.title}</h3>
+                    <p className="text-sm leading-relaxed text-white/70">{val.desc}</p>
+                    <span aria-hidden="true" className="mt-auto block h-[3px] w-10 rounded-full bg-accent-500 transition-all duration-300 group-hover:w-20" />
                   </article>
                 ))}
               </div>
             </div>
-
-            {/* Edge fades on both sides */}
-            <div
-              aria-hidden="true"
-              className="hidden sm:block absolute inset-y-0 left-0 w-16 lg:w-28 pointer-events-none"
-              style={{ background: "linear-gradient(to right, var(--color-primary-950), transparent)" }}
-            />
-            <div
-              aria-hidden="true"
-              className="hidden sm:block absolute inset-y-0 right-0 w-16 lg:w-28 pointer-events-none"
-              style={{ background: "linear-gradient(to left, var(--color-primary-950), transparent)" }}
-            />
-          </div>
-
-          <p
-            className="max-w-[1400px] mx-auto px-4 sm:px-6 mt-5 font-mono text-[11px] uppercase tracking-[0.09em]"
-            style={{ color: "rgba(255,255,255,0.32)" }}
-          >
-            Hover to pause
-          </p>
-
-        </div>
-      </section>
-
-      {/* ── INFRASTRUCTURE ── */}
-      <section className="py-14 sm:py-16 lg:py-24" style={{ backgroundColor: "var(--color-secondary-50)" }}>
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="grid lg:grid-cols-[0.9fr_1.2fr] gap-10 lg:gap-16 items-start">
-
-            {/* Left: heading */}
-            <div className="lg:sticky lg:top-28">
-              <p className="font-mono text-xs uppercase tracking-[0.09em] mb-4" style={{ color: "var(--color-accent-500)" }}>
-                Capability
-              </p>
-              <motion.h2
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
-                className="font-heading text-[32px] sm:text-4xl lg:text-[3.2rem] font-semibold tracking-tight leading-[1.06] mb-5"
-                style={{ color: "var(--color-primary-950)" }}
-              >
-                Infrastructure &amp; Facility
-              </motion.h2>
-              <p className="text-[15px] sm:text-base leading-relaxed max-w-[42ch]" style={{ color: "var(--color-secondary-600)" }}>
-                Engineered for recovery, not just disposal — different fractions need different treatment to retain their value.
-              </p>
-            </div>
-
-            {/* Right: hover-to-open accordion */}
-            <InfrastructureAccordion />
+            <div aria-hidden="true" className="hidden sm:block absolute inset-y-0 left-0 w-16 lg:w-28 pointer-events-none bg-gradient-to-r from-primary-950/90 to-transparent" />
+            <div aria-hidden="true" className="hidden sm:block absolute inset-y-0 right-0 w-16 lg:w-28 pointer-events-none bg-gradient-to-l from-primary-900/90 to-transparent" />
           </div>
         </div>
       </section>
 
       {/* ── WHAT WE DO ── */}
-      <HorizontalShowcase
-        eyebrow="What We Do"
-        title="Seven Streams, One Authorisation Trail"
-        items={serviceShowcase}
-      />
+      <HorizontalShowcase eyebrow="What We Do" title="Seven Streams, One Authorisation Trail" items={serviceShowcase} />
 
       {/* ── CSR ── */}
-      <section className="py-12 sm:py-16 lg:py-24" style={{ backgroundColor: "var(--color-secondary-50)" }}>
+      <section className="py-16 lg:py-24 bg-secondary-50">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="text-center mb-10 sm:mb-14">
-            <p className="font-mono text-xs uppercase tracking-[0.09em] mb-3" style={{ color: "var(--color-accent-500)" }}>Giving Back</p>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight" style={{ color: "var(--color-primary-950)" }}>
-              CSR & Community
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 max-w-[1000px] mx-auto">
+          <SectionHeading eyebrow="Giving Back" title="CSR & Community" className="mb-12" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {csr.map((item, i) => (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="flex flex-col items-center text-center"
+                {...reveal}
+                custom={i}
+                className="group bg-white rounded-2xl p-7 text-center shadow-card hover:shadow-xl border-t-4 border-accent-500 hover:-translate-y-1 transition-all duration-300"
               >
-                <div className="w-[56px] h-[56px] sm:w-[70px] sm:h-[70px] rounded-full flex items-center justify-center mb-3 sm:mb-4" style={{ backgroundColor: "var(--color-primary-700)" }}>
-                  <item.icon size={24} strokeWidth={1.5} className="sm:!w-7 sm:!h-7" style={{ color: "#ffffff" }} />
-                </div>
-                <h4 className="font-heading text-sm font-bold mb-1.5" style={{ color: "var(--color-primary-700)" }}>{item.title}</h4>
-                <p className="text-xs leading-relaxed" style={{ color: "var(--color-secondary-600)" }}>{item.desc}</p>
+                <span className="mx-auto w-16 h-16 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center mb-5 group-hover:bg-accent-600 group-hover:text-white transition-colors">
+                  <item.icon size={28} />
+                </span>
+                <h3 className="font-heading text-lg font-bold text-primary-800 mb-2">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-secondary-600">{item.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -896,36 +491,22 @@ export default function AboutPage() {
       </section>
 
       {/* ── CTA ── */}
-      <section className="py-12 sm:py-14 lg:py-20 relative overflow-hidden" style={{ backgroundColor: "var(--color-primary-950)" }}>
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
-          }}
-        />
+      <section className="relative py-14 lg:py-20 overflow-hidden bg-gradient-to-r from-primary-800 via-primary-700 to-accent-700">
+        <div className="absolute -right-24 -top-24 w-80 h-80 rounded-full border-[40px] border-white/5" />
         <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 text-center">
-          <h2 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight mb-4 max-w-[600px] mx-auto" style={{ color: "#ffffff" }}>
+          <h2 className="font-heading text-2xl sm:text-4xl font-bold tracking-tight text-white mb-4 max-w-[640px] mx-auto">
             Ready to Recycle Responsibly?
           </h2>
-          <p className="text-sm sm:text-base max-w-[520px] mx-auto mb-8 leading-relaxed" style={{ color: "var(--color-secondary-400)" }}>
-            Tell us what you have and where it is. We'll come back within one working day with a collection plan and an indicative valuation.
+          <p className="text-white/80 text-sm sm:text-base max-w-[540px] mx-auto mb-8 leading-relaxed">
+            Tell us what you have and where it is. We&apos;ll come back within one working day with a collection plan and an indicative valuation.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-3">
-            <Link
-              href="/schedule-pickup"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded text-sm font-semibold transition-colors"
-              style={{ backgroundColor: "var(--color-accent-600)", color: "#fff" }}
-            >
-              Schedule a Free Pickup <ArrowRight size={15} />
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded text-sm font-semibold transition-colors"
-              style={{ border: "1px solid rgba(255,255,255,0.2)", color: "#fff" }}
-            >
-              Contact Us
-            </Link>
+            <PillLink href="/schedule-pickup" variant="white" className="justify-center">
+              <Truck size={16} className="text-accent-600" /> Schedule a Free Pickup
+            </PillLink>
+            <PillLink href="/contact" variant="ghost" className="justify-center">
+              Contact Us <ArrowRight size={16} />
+            </PillLink>
           </div>
         </div>
       </section>

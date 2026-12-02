@@ -3,18 +3,13 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
-import {
-  ChevronRight,
-  ArrowLeft,
-  ArrowRight,
-  Clock,
-  Calendar,
-  User,
-  Tag,
-  ChevronDown,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, Tag, ChevronDown, Truck, ListChecks } from "lucide-react";
+import PageBanner from "@/components/ui/PageBanner";
+import SectionHeading from "@/components/ui/SectionHeading";
+import PillLink from "@/components/ui/PillLink";
+
+const FALLBACK_IMG = "/images/blog_hero_bg.webp";
 
 function estimateReadTime(content) {
   if (!content) return 3;
@@ -66,28 +61,30 @@ function FaqAccordion({ items }) {
       {items.map((item, i) => (
         <div
           key={i}
-          className="rounded-lg overflow-hidden transition-all duration-200"
-          style={{ border: "1px solid var(--color-primary-100)" }}
+          className={`rounded-xl overflow-hidden bg-white border transition-colors duration-200 ${
+            openIndex === i ? "border-accent-400 shadow-card" : "border-secondary-200"
+          }`}
         >
           <button
             onClick={() => setOpenIndex(openIndex === i ? null : i)}
-            className="w-full flex items-center justify-between px-4 py-3 text-left cursor-pointer"
-            style={{ backgroundColor: openIndex === i ? "#F0F5F2" : "#ffffff" }}
+            className={`w-full flex items-center justify-between px-5 py-4 text-left cursor-pointer ${
+              openIndex === i ? "bg-accent-50" : "bg-white"
+            }`}
           >
-            <span
-              className="text-sm font-semibold pr-4"
-              style={{ color: "var(--color-primary-950)" }}
-            >
+            <span className="text-sm sm:text-[15px] font-semibold pr-4 text-primary-800">
               {item.question}
             </span>
-            <ChevronDown
-              size={18}
-              className="shrink-0 transition-transform duration-200"
-              style={{
-                color: "var(--color-primary-700)",
-                transform: openIndex === i ? "rotate(180deg)" : "rotate(0deg)",
-              }}
-            />
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                openIndex === i ? "bg-accent-600 text-white" : "bg-primary-50 text-primary-700"
+              }`}
+            >
+              <ChevronDown
+                size={17}
+                className="transition-transform duration-200"
+                style={{ transform: openIndex === i ? "rotate(180deg)" : "rotate(0deg)" }}
+              />
+            </span>
           </button>
           <div
             className="overflow-hidden transition-all duration-300"
@@ -96,10 +93,7 @@ function FaqAccordion({ items }) {
               opacity: openIndex === i ? 1 : 0,
             }}
           >
-            <div
-              className="px-4 pb-4 text-sm leading-relaxed"
-              style={{ color: "var(--color-secondary-600)" }}
-            >
+            <div className="px-5 pb-5 pt-1 text-sm leading-relaxed text-secondary-600">
               {item.answer}
             </div>
           </div>
@@ -141,40 +135,22 @@ export default function BlogPostPage() {
 
   if (loading) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ backgroundColor: "var(--color-secondary-50)" }}
-      >
-        <div
-          className="w-8 h-8 border-2 rounded-full animate-spin"
-          style={{ borderColor: "var(--color-primary-100)", borderTopColor: "var(--color-primary-700)" }}
-        />
+      <div className="min-h-[50vh] flex items-center justify-center bg-secondary-50">
+        <div className="w-9 h-9 border-[3px] rounded-full animate-spin border-primary-100 border-t-accent-600" />
       </div>
     );
   }
 
   if (notFound || !blog) {
     return (
-      <div
-        className="min-h-screen flex flex-col items-center justify-center"
-        style={{ backgroundColor: "var(--color-secondary-50)" }}
-      >
-        <h1
-          className="font-heading text-2xl font-semibold mb-3"
-          style={{ color: "var(--color-primary-950)" }}
-        >
-          Article Not Found
-        </h1>
-        <p className="text-sm mb-6" style={{ color: "var(--color-secondary-400)" }}>
+      <div className="min-h-[50vh] flex flex-col items-center justify-center text-center px-4 bg-secondary-50">
+        <h1 className="font-heading text-2xl font-bold mb-3 text-primary-800">Article Not Found</h1>
+        <p className="text-sm mb-6 text-secondary-500">
           The article you&apos;re looking for doesn&apos;t exist or has been removed.
         </p>
-        <Link
-          href="/insights"
-          className="inline-flex items-center gap-2 text-sm font-semibold"
-          style={{ color: "var(--color-accent-600)" }}
-        >
+        <PillLink href="/insights" variant="green">
           <ArrowLeft size={15} /> Back to All Articles
-        </Link>
+        </PillLink>
       </div>
     );
   }
@@ -185,145 +161,54 @@ export default function BlogPostPage() {
 
   const faqItems = blog.faqs || [];
 
+  const shortTitle = blog.title.length > 48 ? `${blog.title.slice(0, 46).trimEnd()}…` : blog.title;
+  const metaLine = [blog.author && `By ${blog.author}`, formatDate(blog.publishedAt), `${readTime} min read`]
+    .filter(Boolean)
+    .join("  ·  ");
+
   return (
     <>
-      {/* ── HEADER SECTION ── */}
-      <section style={{ backgroundColor: "var(--color-secondary-50)" }}>
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
-          {/* Breadcrumb */}
-          <nav
-            className="inline-flex items-center gap-1 text-[11px] sm:text-[13px] mb-6 sm:mb-10 flex-wrap px-2.5 sm:px-3 py-1.5 rounded-b-lg"
-            style={{ backgroundColor: "#E4EBE6" }}
-          >
-            <Link
-              href="/"
-              className="transition-colors"
-              style={{ color: "var(--color-primary-700)" }}
-            >
-              Home
-            </Link>
-            <span style={{ color: "var(--color-secondary-400)" }}>/</span>
-            <Link
-              href="/insights"
-              className="transition-colors"
-              style={{ color: "var(--color-primary-700)" }}
-            >
-              Blog
-            </Link>
-            <span style={{ color: "var(--color-secondary-400)" }}>/</span>
-            <span
-              className="font-medium truncate max-w-[140px] sm:max-w-[220px]"
-              style={{ color: "var(--color-primary-950)" }}
-            >
-              {blog.title}
-            </span>
-          </nav>
-
-          {/* Centered Title + Meta + Image */}
-          <div className="max-w-[900px] mx-auto text-center flex flex-col items-center gap-4 sm:gap-6 mb-6 sm:mb-10">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="font-heading text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight px-1"
-              style={{ color: "var(--color-primary-950)", lineHeight: 1.2 }}
-            >
-              {blog.title}
-            </motion.h1>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.08 }}
-              className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-0 text-xs sm:text-sm"
-              style={{ color: "var(--color-secondary-500)" }}
-            >
-              <span>
-                By{" "}
-                <span style={{ color: "var(--color-primary-950)", fontWeight: 500 }}>
-                  {blog.author}
-                </span>
-              </span>
-              <span className="hidden sm:inline mx-1.5">|</span>
-              <span>{formatDate(blog.publishedAt)}</span>
-              <span className="hidden sm:inline mx-1.5">|</span>
-              <span className="sm:ml-0">{readTime} min read</span>
-            </motion.div>
-
-            {/* Featured Image */}
-            {blog.thumbnail && (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.12 }}
-                className="w-full rounded-lg sm:rounded-xl overflow-hidden"
-                style={{ maxHeight: "500px" }}
-              >
-                <Image
-                  src={blog.thumbnail}
-                  alt={blog.title}
-                  width={900}
-                  height={500}
-                  className="w-full h-auto object-cover"
-                />
-              </motion.div>
-            )}
-          </div>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow={blog.category || "Blog"}
+        title={blog.title}
+        subtitle={metaLine}
+        image="/images/blog_hero_bg.webp"
+        breadcrumbs={[{ label: "Blog", href: "/insights" }, { label: shortTitle }]}
+      >
+        <PillLink href="/insights" variant="green">
+          <ArrowLeft size={16} /> All Articles
+        </PillLink>
+        <PillLink href="/schedule-pickup" variant="ghost">
+          <Truck size={16} /> Schedule a Free Pickup
+        </PillLink>
+      </PageBanner>
 
       {/* ── TOC + CONTENT ── */}
-      <section style={{ backgroundColor: "var(--color-secondary-50)" }}>
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pb-12 lg:pb-16">
-          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
+      <section className="py-12 lg:py-16 bg-secondary-50">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+          <div className="flex flex-col lg:flex-row gap-8 lg:gap-10">
             {/* TOC Sidebar - LEFT on desktop, TOP on mobile */}
             {headings.length > 0 && (
               <aside className="w-full lg:w-[30%] shrink-0">
-                <div
-                  className="rounded-xl p-4 sm:p-0 lg:sticky lg:top-[120px]"
-                  style={{ backgroundColor: "rgba(228,235,230,0.5)" }}
-                >
-                  <div className="lg:bg-transparent lg:p-0">
-                    <h4
-                      className="font-heading text-lg sm:text-xl lg:text-2xl font-semibold mb-3 sm:mb-4"
-                      style={{ color: "var(--color-primary-700)" }}
-                    >
-                      Table of Contents
-                    </h4>
-                    <nav className="max-h-[200px] sm:max-h-none lg:max-h-[50vh] overflow-y-auto lg:overflow-y-auto space-y-2.5 sm:space-y-3 pr-2">
-                      {headings.map((h) => (
-                        <a
-                          key={h.id}
-                          href={`#${h.id}`}
-                          className="flex items-start gap-2 text-[13px] sm:text-sm font-semibold leading-relaxed transition-colors group"
-                          style={{ color: "var(--color-secondary-700)" }}
-                          onMouseEnter={(e) =>
-                            (e.currentTarget.style.color = "var(--color-primary-700)")
-                          }
-                          onMouseLeave={(e) =>
-                            (e.currentTarget.style.color = "var(--color-secondary-700)")
-                          }
-                        >
-                          <svg
-                            width="8"
-                            height="16"
-                            viewBox="0 0 8 16"
-                            fill="none"
-                            className="shrink-0 mt-0.5"
-                          >
-                            <path
-                              d="M1 1L7 8L1 15"
-                              stroke="var(--color-primary-700)"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          <span className="line-clamp-2">{h.text}</span>
-                        </a>
-                      ))}
-                    </nav>
-                  </div>
+                <div className="rounded-2xl bg-white shadow-card border-t-4 border-accent-500 p-5 sm:p-6 lg:sticky lg:top-[150px]">
+                  <h4 className="flex items-center gap-3 font-heading text-lg font-bold mb-4 text-primary-800">
+                    <span className="w-9 h-9 rounded-full bg-primary-700 text-white flex items-center justify-center">
+                      <ListChecks size={17} />
+                    </span>
+                    Table of Contents
+                  </h4>
+                  <nav className="max-h-[220px] sm:max-h-none lg:max-h-[50vh] overflow-y-auto space-y-1 pr-1">
+                    {headings.map((h) => (
+                      <a
+                        key={h.id}
+                        href={`#${h.id}`}
+                        className="flex items-start gap-2 rounded-lg px-2.5 py-2 text-[13px] sm:text-sm font-medium leading-relaxed text-secondary-700 border-l-[3px] border-transparent hover:border-accent-500 hover:bg-accent-50 hover:text-primary-800 transition-colors"
+                      >
+                        <ArrowRight size={14} className="shrink-0 mt-1 text-accent-600" />
+                        <span className="line-clamp-2">{h.text}</span>
+                      </a>
+                    ))}
+                  </nav>
                 </div>
               </aside>
             )}
@@ -333,8 +218,23 @@ export default function BlogPostPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="min-w-0 flex-1"
+              className="min-w-0 flex-1 rounded-2xl bg-white shadow-card p-5 sm:p-8 lg:p-10"
             >
+              {/* Featured Image (hidden if the upload is missing) */}
+              {blog.thumbnail && (
+                <div className="w-full rounded-xl overflow-hidden mb-8 bg-primary-50">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={blog.thumbnail}
+                    alt={blog.title}
+                    onError={(e) => {
+                      e.currentTarget.parentElement.style.display = "none";
+                    }}
+                    className="w-full h-auto max-h-[480px] object-cover"
+                  />
+                </div>
+              )}
+
               <div
                 className="blog-content prose-custom"
                 dangerouslySetInnerHTML={{ __html: processedContent }}
@@ -343,10 +243,8 @@ export default function BlogPostPage() {
               {/* FAQ Section */}
               {faqItems.length > 0 && (
                 <div className="mt-10 sm:mt-14">
-                  <h2
-                    className="font-heading text-xl sm:text-2xl font-bold mb-4"
-                    style={{ color: "var(--color-primary-700)" }}
-                  >
+                  <h2 className="font-heading text-xl sm:text-2xl font-bold mb-5 text-primary-800 flex items-center gap-3">
+                    <span className="h-[3px] w-8 rounded-full bg-accent-500" />
                     FAQs
                   </h2>
                   <FaqAccordion items={faqItems} />
@@ -355,19 +253,12 @@ export default function BlogPostPage() {
 
               {/* Tags */}
               {blog.tags && blog.tags.length > 0 && (
-                <div
-                  className="mt-10 pt-8 flex flex-wrap items-center gap-2"
-                  style={{ borderTop: "1px solid var(--color-primary-100)" }}
-                >
-                  <Tag size={14} style={{ color: "var(--color-secondary-400)" }} />
+                <div className="mt-10 pt-8 flex flex-wrap items-center gap-2 border-t border-secondary-100">
+                  <Tag size={15} className="text-accent-600" />
                   {blog.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-3 py-1 rounded-full text-xs font-medium"
-                      style={{
-                        backgroundColor: "#E4EBE6",
-                        color: "var(--color-secondary-700)",
-                      }}
+                      className="px-3 py-1 rounded-full text-xs font-semibold bg-accent-50 border border-accent-200 text-primary-800"
                     >
                       {tag}
                     </span>
@@ -377,75 +268,90 @@ export default function BlogPostPage() {
 
               {/* Back link */}
               <div className="mt-10 text-center">
-                <Link
-                  href="/insights"
-                  className="inline-flex items-center gap-2 text-sm font-semibold underline transition-colors"
-                  style={{ color: "var(--color-primary-700)" }}
-                >
+                <PillLink href="/insights" variant="outline">
                   <ArrowLeft size={15} /> Back to All Blogs
-                </Link>
+                </PillLink>
               </div>
             </motion.article>
           </div>
         </div>
       </section>
 
-      {/* ── CTA BANNER ── */}
-      <section style={{ backgroundColor: "var(--color-secondary-50)" }}>
-        <div className="max-w-[800px] mx-auto px-4 sm:px-6 pb-10 sm:pb-12 lg:pb-16">
-          <div
-            className="relative rounded-xl sm:rounded-2xl overflow-hidden px-5 py-7 sm:px-10 sm:py-12 text-center"
-            style={{
-              background: "linear-gradient(135deg, var(--color-primary-900) 0%, var(--color-primary-700) 100%)",
-            }}
-          >
-            <div
-              className="absolute top-0 right-0 w-[150px] h-[150px] sm:w-[200px] sm:h-[200px] rounded-full"
-              style={{
-                backgroundColor: "rgba(255,255,255,0.04)",
-                transform: "translate(50%, -50%)",
-              }}
-            />
+      {/* ── RELATED ARTICLES ── */}
+      {relatedBlogs.length > 0 && (
+        <section className="py-14 lg:py-20 bg-white">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+            <SectionHeading eyebrow="Keep Reading" title="Related Articles" className="mb-10" />
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {relatedBlogs.map((post) => (
+                <article
+                  key={post.id}
+                  className="group rounded-2xl overflow-hidden bg-white border border-secondary-100 shadow-card hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                >
+                  <Link href={`/insights/${post.slug}`} className="flex flex-col h-full">
+                    <div className="relative aspect-[16/10] overflow-hidden bg-primary-50">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={post.thumbnail || FALLBACK_IMG}
+                        alt=""
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = FALLBACK_IMG;
+                        }}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      {post.category && (
+                        <span className="absolute top-4 left-4 rounded-full bg-accent-600 text-white text-xs font-semibold px-3 py-1">
+                          {post.category}
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-6 flex flex-col flex-1">
+                      {post.publishedAt && (
+                        <p className="flex items-center gap-1.5 text-xs text-secondary-500 mb-2">
+                          <Calendar size={13} className="text-accent-600" />
+                          {formatDate(post.publishedAt)}
+                        </p>
+                      )}
+                      <h3 className="font-heading text-lg font-bold text-primary-800 leading-snug mb-2 line-clamp-2 group-hover:text-accent-700 transition-colors">
+                        {post.title}
+                      </h3>
+                      <p className="text-sm text-secondary-600 leading-relaxed line-clamp-3 flex-1">{post.excerpt}</p>
+                      <span className="inline-flex items-center gap-1.5 mt-4 text-sm font-semibold text-accent-700">
+                        Read More <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-            <div className="relative flex flex-col items-center gap-3 sm:gap-4">
-              <h3
-                className="font-heading text-lg sm:text-xl md:text-2xl font-bold"
-                style={{ color: "#ffffff", lineHeight: 1.3 }}
-              >
+      {/* ── CTA BANNER ── */}
+      <section className={relatedBlogs.length > 0 ? "pb-14 lg:pb-20 bg-white" : "py-14 lg:py-20 bg-white"}>
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary-900 via-primary-800 to-primary-600 px-6 py-10 sm:px-12 sm:py-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="absolute -right-16 -bottom-16 w-56 h-56 rounded-full border-[36px] border-accent-500/15" />
+            <div className="relative max-w-[640px]">
+              <h3 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight mb-3">
                 Have Equipment to Decommission?
               </h3>
-              <p
-                className="text-xs sm:text-sm md:text-base max-w-[520px] leading-relaxed"
-                style={{ color: "rgba(255,255,255,0.85)" }}
-              >
-                Tell us what you have and where it is. We&apos;ll come back within one
-                working day with a collection plan.
+              <p className="text-white/75 text-sm sm:text-base leading-relaxed">
+                Tell us what you have and where it is. We&apos;ll come back within one working day with a collection plan.
               </p>
-              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 mt-1 sm:mt-2 w-full sm:w-auto">
-                <Link
-                  href="/schedule-pickup"
-                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors"
-                  style={{ backgroundColor: "var(--color-accent-600)", color: "#fff" }}
-                >
-                  Schedule a Free Pickup <ArrowRight size={14} />
-                </Link>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors"
-                  style={{
-                    color: "#fff",
-                    border: "1px solid rgba(255,255,255,0.25)",
-                  }}
-                >
-                  Contact Sales
-                </Link>
-              </div>
-              <p
-                className="text-[10px] sm:text-xs mt-1 sm:mt-2"
-                style={{ color: "rgba(255,255,255,0.5)" }}
-              >
+              <p className="text-xs mt-3 text-accent-300 font-semibold uppercase tracking-wider">
                 CPCB Authorized | ISO 14001 Certified | Pan-India Collection
               </p>
+            </div>
+            <div className="relative flex flex-col sm:flex-row gap-3 shrink-0">
+              <PillLink href="/schedule-pickup" variant="green">
+                Schedule a Free Pickup <ArrowRight size={15} />
+              </PillLink>
+              <PillLink href="/contact" variant="ghost">
+                Contact Sales
+              </PillLink>
             </div>
           </div>
         </div>

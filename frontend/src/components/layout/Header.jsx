@@ -4,9 +4,10 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Phone, ChevronDown, Menu, X, ArrowRight } from "lucide-react";
+import { Phone, Mail, MapPin, ChevronDown, Menu, X, Truck } from "lucide-react";
 import { navLinks, companyInfo } from "@/data/navigation";
 import { hasFullHero } from "@/lib/layout";
+import { SocialLinks } from "@/components/ui/SocialIcons";
 
 export default function Header() {
   const pathname = usePathname();
@@ -18,15 +19,19 @@ export default function Header() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
+  // Close menus on navigation (adjusting state during render, not in an effect).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
     setMobileOpen(false);
     setActiveDropdown(null);
     setMobileDropdown(null);
-  }, [pathname]);
+  }
 
   const isActive = (href) => {
     if (href === "/") return pathname === "/";
@@ -42,101 +47,108 @@ export default function Header() {
     dropdownTimeout.current = setTimeout(() => setActiveDropdown(null), 150);
   };
 
+  // Inner pages with full-bleed heroes keep a transparent header until scroll.
   const isTransparent = hasFullHero(pathname) && !scrolled && !mobileOpen;
 
-  // Colors based on state
-  const navColor = isTransparent ? "#ffffff" : "#1a1a1a";
-  const navColorMuted = isTransparent ? "rgba(255,255,255,0.8)" : "#333";
-  const logoFilter = isTransparent ? "brightness(0) invert(1)" : "none";
+  const linkColor = (href) =>
+    isActive(href)
+      ? isTransparent
+        ? "text-accent-300"
+        : "text-accent-700"
+      : isTransparent
+        ? "text-white/90 hover:text-white"
+        : "text-primary-800 hover:text-accent-700";
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-      style={{
-        backgroundColor: isTransparent ? "transparent" : "#FAF9F6",
-        boxShadow: isTransparent ? "none" : "0 1px 0 rgba(0,0,0,0.06)",
-      }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isTransparent ? "bg-transparent" : "bg-white shadow-[0_2px_18px_rgba(1,51,77,0.10)]"
+      }`}
     >
-      {/* Helpline Strip */}
+      {/* ── Top bar ── */}
       <div
-        className="hidden lg:block text-xs transition-all duration-300"
-        style={{
-          backgroundColor: isTransparent ? "rgba(255,255,255,0.06)" : "var(--color-primary-950)",
-          color: isTransparent ? "rgba(255,255,255,0.7)" : "var(--color-primary-100)",
-          borderBottom: isTransparent ? "1px solid rgba(255,255,255,0.1)" : "none",
-        }}
+        className={`hidden lg:block text-[13px] transition-colors duration-300 ${
+          isTransparent ? "bg-primary-950/40 border-b border-white/10" : "bg-primary-800"
+        } text-white/85`}
       >
-        <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between h-[36px]">
-          <div className="flex items-center gap-6 font-mono text-[11px] tracking-wide">
-            <span className="flex items-center gap-1.5">
-              <Phone size={11} style={{ color: isTransparent ? "var(--color-accent-300)" : "var(--color-accent-400)" }} />
-              Toll Free: {companyInfo.tollFree}
+        <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between h-[40px]">
+          <div className="flex items-center gap-6">
+            <a href={`tel:${companyInfo.tollFree.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-white">
+              <Phone size={13} className="text-accent-400" />
+              {companyInfo.tollFree}
+            </a>
+            <a href={`mailto:${companyInfo.email}`} className="flex items-center gap-2 hover:text-white">
+              <Mail size={13} className="text-accent-400" />
+              {companyInfo.email}
+            </a>
+            <span className="hidden xl:flex items-center gap-2">
+              <MapPin size={13} className="text-accent-400" />
+              Mahesana, Gujarat
             </span>
-            <span style={{ color: isTransparent ? "rgba(255,255,255,0.2)" : "var(--color-primary-700)" }}>|</span>
-            <span>E-Waste: {companyInfo.phoneEWaste}</span>
-            <span style={{ color: isTransparent ? "rgba(255,255,255,0.2)" : "var(--color-primary-700)" }}>|</span>
-            <span>Plastic: {companyInfo.phonePlastic}</span>
           </div>
-          <div className="flex items-center gap-4 text-[11px]">
-            <span>{companyInfo.email}</span>
+          <div className="flex items-center gap-4">
+            <span className="text-white/60">Follow us:</span>
+            <SocialLinks links={companyInfo.social} variant="dark" size={26} />
           </div>
         </div>
       </div>
 
-      {/* Main Nav */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 flex items-center justify-between h-[70px] sm:h-[80px] lg:h-[92px]">
-        {/* Logo */}
+      {/* ── Main nav ── */}
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 flex items-center justify-between h-[70px] sm:h-[80px] lg:h-[88px]">
         <Link href="/" className="shrink-0 flex items-center">
-          <Image
-            src="/images/ADVAIT_Logo.webp"
-            alt="Advait Green Recycling"
-            width={320}
-            height={180}
-            className="h-[46px] sm:h-[56px] lg:h-[66px] w-auto transition-all duration-300 object-contain"
-            style={{ filter: logoFilter }}
-            priority
-          />
+          <span
+            className={`flex items-center rounded-lg transition-all duration-300 ${
+              isTransparent ? "bg-white/95 px-2 py-1" : ""
+            }`}
+          >
+            <Image
+              src="/images/ADVAIT_Logo.webp"
+              alt="Advait Green Recycling"
+              width={320}
+              height={180}
+              className="h-[48px] sm:h-[58px] lg:h-[66px] w-auto object-contain"
+              priority
+            />
+          </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-0.5">
+        <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
           {navLinks.map((link) => (
             <div
               key={link.label}
-              className="relative"
+              className="relative h-[88px] flex items-center"
               onMouseEnter={() => link.children && handleDropdownEnter(link.label)}
               onMouseLeave={() => link.children && handleDropdownLeave()}
             >
               <Link
                 href={link.href}
-                className="flex items-center gap-1 px-3 py-2 text-[15px] font-medium rounded-md transition-all duration-200"
-                style={{ color: isActive(link.href) ? navColor : navColorMuted }}
+                className={`flex items-center gap-1 px-3 py-2 text-[15px] font-semibold transition-colors duration-200 ${linkColor(link.href)}`}
               >
                 {link.label}
                 {link.children && (
                   <ChevronDown
-                    size={14}
+                    size={15}
                     className={`transition-transform ${activeDropdown === link.label ? "rotate-180" : ""}`}
                   />
                 )}
               </Link>
 
               {isActive(link.href) && (
-                <div
-                  className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full"
-                  style={{ backgroundColor: "var(--color-accent-400)" }}
-                />
+                <span className="absolute bottom-[22px] left-3 right-3 h-[3px] rounded-full bg-accent-500" />
               )}
 
               {link.children && activeDropdown === link.label && (
-                <div className="absolute top-full left-0 pt-1.5 z-50">
-                  <div className="bg-white border border-secondary-200 rounded-lg shadow-lg py-1.5 min-w-[320px] animate-in">
+                <div className="absolute top-full left-0 -mt-2 z-50">
+                  <div className="bg-white rounded-b-lg border-t-[3px] border-accent-500 shadow-xl py-2 min-w-[300px] animate-in">
                     {link.children.map((child) => (
                       <Link
                         key={child.href}
                         href={child.href}
-                        className="block px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors"
-                        style={{ color: isActive(child.href) ? "var(--color-primary-700)" : "var(--color-secondary-700)" }}
+                        className={`block px-5 py-2.5 text-sm font-medium border-l-[3px] transition-all duration-150 ${
+                          isActive(child.href)
+                            ? "border-accent-500 bg-accent-50 text-primary-800"
+                            : "border-transparent text-secondary-700 hover:border-accent-500 hover:bg-primary-50 hover:text-primary-800 hover:pl-6"
+                        }`}
                       >
                         {child.label}
                       </Link>
@@ -148,41 +160,38 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Desktop CTAs */}
         <div className="hidden lg:flex items-center gap-3">
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded text-sm font-semibold transition-all duration-200"
-            style={{
-              color: isTransparent ? "#fff" : "#1a1a1a",
-              border: isTransparent ? "1px solid rgba(255,255,255,0.3)" : "1px solid var(--color-secondary-300)",
-            }}
+            className={`inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold border-2 transition-colors duration-200 ${
+              isTransparent
+                ? "border-white/60 text-white hover:bg-white hover:text-primary-800"
+                : "border-primary-700 text-primary-700 hover:bg-primary-700 hover:text-white"
+            }`}
           >
             Contact Us
           </Link>
           <Link
             href="/schedule-pickup"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded text-sm font-semibold transition-colors"
-            style={{ backgroundColor: "var(--color-accent-600)", color: "#fff" }}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold uppercase tracking-wide bg-accent-600 text-white hover:bg-accent-700 shadow-md transition-colors"
           >
-            E-Waste Pick Up
-            <ArrowRight size={14} />
+            <Truck size={16} />
+            Free Pickup
           </Link>
         </div>
 
-        {/* Mobile Toggle */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="lg:hidden p-2 rounded-md"
-          style={{ color: isTransparent ? "#fff" : "var(--color-secondary-700)" }}
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          className={`lg:hidden p-2 rounded-md ${isTransparent ? "text-white" : "text-primary-800"}`}
         >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
-      {/* Mobile Nav */}
+      {/* ── Mobile nav ── */}
       {mobileOpen && (
-        <div className="lg:hidden" style={{ borderTop: "1px solid var(--color-secondary-100)", backgroundColor: "#FAF9F6" }}>
+        <div className="lg:hidden bg-white border-t border-secondary-100">
           <div className="px-4 py-3 space-y-1 max-h-[calc(100vh-70px)] overflow-y-auto">
             {navLinks.map((link) => (
               <div key={link.label}>
@@ -190,24 +199,25 @@ export default function Header() {
                   <>
                     <button
                       onClick={() => setMobileDropdown(mobileDropdown === link.label ? null : link.label)}
-                      className="flex items-center justify-between w-full px-3 py-2.5 rounded-md text-sm font-medium"
-                      style={{ color: isActive(link.href) ? "var(--color-primary-700)" : "#333" }}
+                      className={`flex items-center justify-between w-full px-3 py-3 rounded-md text-[15px] font-semibold ${
+                        isActive(link.href) ? "text-accent-700" : "text-primary-800"
+                      }`}
                     >
                       {link.label}
                       <ChevronDown
-                        size={14}
-                        className="transition-transform duration-200"
-                        style={{ transform: mobileDropdown === link.label ? "rotate(180deg)" : "rotate(0deg)" }}
+                        size={16}
+                        className={`transition-transform duration-200 ${mobileDropdown === link.label ? "rotate-180" : ""}`}
                       />
                     </button>
                     {mobileDropdown === link.label && (
-                      <div className="ml-4 mt-0.5 space-y-0.5 pl-3" style={{ borderLeft: "2px solid var(--color-secondary-100)" }}>
+                      <div className="ml-3 mb-1 pl-3 space-y-0.5 border-l-2 border-accent-500">
                         {link.children.map((child) => (
                           <Link
                             key={child.href}
                             href={child.href}
-                            className="block px-3 py-2 text-sm rounded-md"
-                            style={{ color: isActive(child.href) ? "var(--color-primary-700)" : "var(--color-secondary-500)" }}
+                            className={`block px-3 py-2 text-sm rounded-md ${
+                              isActive(child.href) ? "text-accent-700 font-semibold" : "text-secondary-600"
+                            }`}
                           >
                             {child.label}
                           </Link>
@@ -218,8 +228,9 @@ export default function Header() {
                 ) : (
                   <Link
                     href={link.href}
-                    className="block px-3 py-2.5 rounded-md text-sm font-medium"
-                    style={{ color: isActive(link.href) ? "var(--color-primary-700)" : "#333" }}
+                    className={`block px-3 py-3 rounded-md text-[15px] font-semibold ${
+                      isActive(link.href) ? "text-accent-700 bg-accent-50" : "text-primary-800"
+                    }`}
                   >
                     {link.label}
                   </Link>
@@ -227,26 +238,25 @@ export default function Header() {
               </div>
             ))}
 
-            <div className="pt-3 space-y-2" style={{ borderTop: "1px solid var(--color-secondary-100)" }}>
+            <div className="pt-4 mt-2 space-y-2 border-t border-secondary-100">
               <Link
                 href="/schedule-pickup"
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded text-sm font-semibold w-full"
-                style={{ backgroundColor: "var(--color-accent-600)", color: "#fff" }}
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-semibold w-full bg-accent-600 text-white"
               >
-                E-Waste Pick Up
-                <ArrowRight size={14} />
+                <Truck size={16} /> Schedule a Free Pickup
               </Link>
               <Link
                 href="/contact"
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded text-sm font-semibold w-full"
-                style={{ border: "1px solid var(--color-secondary-300)", color: "#333" }}
+                className="flex items-center justify-center px-5 py-3 rounded-full text-sm font-semibold w-full border-2 border-primary-700 text-primary-700"
               >
                 Contact Us
               </Link>
-              <div className="flex items-center gap-2 mt-2 px-3 text-xs" style={{ color: "var(--color-secondary-500)" }}>
-                <Phone size={12} style={{ color: "var(--color-accent-600)" }} />
-                <span>Toll Free: {companyInfo.tollFree}</span>
-              </div>
+              <a
+                href={`tel:${companyInfo.tollFree.replace(/\s/g, "")}`}
+                className="flex items-center justify-center gap-2 pt-2 text-sm text-secondary-600"
+              >
+                <Phone size={14} className="text-accent-600" /> {companyInfo.tollFree}
+              </a>
             </div>
           </div>
         </div>

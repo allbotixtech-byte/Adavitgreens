@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { motion } from "framer-motion";
 import {
-  ArrowRight, ArrowDown, Cpu, Monitor, Server, Smartphone, Cable, Printer, CircuitBoard, Radio, ShieldCheck, Truck, Eye, ChevronRight, PackageCheck, Wrench, RotateCcw, Scale, Search, Magnet, Zap, FlaskConical, Container, Flame, TrendingUp, Boxes, SlidersHorizontal, Globe, AlertTriangle, Lightbulb, Building2, Lock, MapPin, Phone, Clock,
+  ArrowRight, ArrowDown, Cpu, Monitor, Server, Smartphone, Cable, Printer, CircuitBoard, Radio, ShieldCheck, Truck, Eye, PackageCheck, Wrench, RotateCcw, Scale, Search, Magnet, Zap, FlaskConical, Container, Flame, TrendingUp, Boxes, SlidersHorizontal, Globe, AlertTriangle, Lightbulb, Building2, Lock, MapPin, Phone, Clock, CheckCircle2,
 } from "lucide-react";
 import ProcessTimeline from "@/components/sections/ProcessTimeline";
 import WhyAdvaitGreen from "@/components/sections/WhyAdvaitGreen";
 import HorizontalShowcase from "@/components/sections/HorizontalShowcase";
+import PageBanner from "@/components/ui/PageBanner";
+import SectionHeading from "@/components/ui/SectionHeading";
+import PillLink from "@/components/ui/PillLink";
 
 const heroSlides = [
   {
@@ -133,14 +135,6 @@ const processSteps = [
   },
 ];
 
-const galleryImages = [
-  { src: "/images/E-West-Managment-1.webp", alt: "E-waste collection and sorting" },
-  { src: "/images/E-West-Managment-2.webp", alt: "Circuit board recovery process" },
-  { src: "/images/E-West-Managment-3.webp", alt: "Metal separation and recovery" },
-  { src: "/images/E-West-Managment-4.webp", alt: "Dismantling and de-manufacturing" },
-  { src: "/images/E-West-Managment-5.webp", alt: "Processed materials ready for reuse" },
-];
-
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   visible: (i = 0) => ({
@@ -189,201 +183,126 @@ const journeySteps = [
   },
 ];
 
+const reveal = { initial: "hidden", whileInView: "visible", viewport: { once: true, margin: "-60px" }, variants: fadeUp };
+
+const collectionFeatures = [
+  { icon: Truck, label: "GPS-Tracked Fleet", sub: "Sealed transport with manifest" },
+  { icon: MapPin, label: "Pan-India Reach", sub: "Direct + partner logistics" },
+  { icon: Clock, label: "Scheduled Pickups", sub: "At your convenience" },
+  { icon: Phone, label: "Dedicated Support", sub: "Toll-free helpline" },
+];
+
+const hazardous = [
+  { name: "Lead", symbol: "Pb", risk: "Nervous system disorders", source: "Solder, CRT monitors, batteries" },
+  { name: "Mercury", symbol: "Hg", risk: "Neuro & groundwater contamination", source: "Flat-screen displays, switches" },
+  { name: "Cadmium", symbol: "Cd", risk: "Carcinogenic on exposure", source: "Batteries, circuit boards, coatings" },
+  { name: "PVC", symbol: "PVC", risk: "Releases chlorinated dioxins", source: "Wire & cable insulation" },
+  { name: "BFR", symbol: "BFR", risk: "Endocrine disruptors", source: "Plastic casings, circuit boards" },
+];
+
+const destructionMethods = [
+  { icon: Boxes, title: "Physical Shredding", desc: "Devices reduced to irrecoverable fragments through industrial-grade shredders" },
+  { icon: Magnet, title: "Degaussing", desc: "Magnetic media rendered permanently unreadable via high-intensity electromagnetic field" },
+  { icon: SlidersHorizontal, title: "NIST 800-88 Wiping", desc: "Multi-pass overwrite with verification - compliant with global data destruction standards" },
+  { icon: Eye, title: "Witnessed Destruction", desc: "On-site or CCTV-monitored destruction room with restricted access for high-security needs" },
+];
 
 export default function EWastePage() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const intervalRef = useRef(null);
-
-  useEffect(() => {
-    intervalRef.current = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 6000);
-    return () => clearInterval(intervalRef.current);
-  }, []);
-
-  const slide = heroSlides[currentSlide];
+  const lead = heroSlides[0];
+  const capabilities = heroSlides;
 
   return (
     <>
-      {/* ── HERO CAROUSEL ── */}
-      <section className="relative h-screen min-h-[600px] bg-primary-950 overflow-hidden flex items-end sm:items-center pb-16 sm:pb-0">
-        {/* Background images */}
-        <AnimatePresence mode="sync">
-          <motion.img
-            key={slide.image}
-            src={slide.image}
-            alt=""
-            initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1, ease: "easeInOut" }}
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        </AnimatePresence>
-        <div className="absolute inset-0 bg-black/60" />
-
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 w-full pt-28 sm:pt-0">
-          <div className="max-w-[640px]">
-            <nav className="flex items-center gap-2 text-xs mb-6 sm:mb-8">
-              <Link href="/" className="text-white/60 hover:text-white transition-colors">Home</Link>
-              <ChevronRight size={12} className="text-white/30" />
-              <Link href="/services" className="text-white/60 hover:text-white transition-colors">Services</Link>
-              <ChevronRight size={12} className="text-white/30" />
-              <span className="text-white/90">E-Waste Recycling</span>
-            </nav>
-
-            <motion.p
-              initial={{ opacity: 0, x: -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4 }}
-              className="font-mono text-xs uppercase tracking-[0.09em] text-accent-400 mb-4"
-            >
-              E-Waste Recycling & Management
-            </motion.p>
-
-            <AnimatePresence mode="wait">
-              <motion.h1
-                key={`title-${currentSlide}`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.5 }}
-                className="font-heading text-3xl sm:text-4xl lg:text-5xl font-semibold text-white leading-[1.08] tracking-tight mb-5"
-              >
-                {slide.title}{" "}
-                <span className="text-accent-400">{slide.highlight}</span>
-              </motion.h1>
-            </AnimatePresence>
-
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={`desc-${currentSlide}`}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.5, delay: 0.05 }}
-                className="text-white/80 text-base lg:text-lg leading-relaxed max-w-[52ch] mb-8"
-              >
-                {slide.desc}
-              </motion.p>
-            </AnimatePresence>
-
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/schedule-pickup"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded text-sm font-semibold transition-colors"
-                style={{ backgroundColor: "var(--color-accent-600)", color: "#fff" }}
-              >
-                Schedule a Free Pickup <ArrowRight size={15} />
-              </Link>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded text-sm font-semibold transition-colors"
-                style={{ color: "#fff", border: "1px solid rgba(255,255,255,0.25)" }}
-              >
-                Talk to Our Team
-              </Link>
-            </div>
-
-            {/* Slide indicators */}
-            <div className="flex gap-2 mt-12">
-              {heroSlides.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => {
-                    setCurrentSlide(i);
-                    clearInterval(intervalRef.current);
-                    intervalRef.current = setInterval(() => {
-                      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-                    }, 6000);
-                  }}
-                  className={`h-[3px] rounded-full transition-all duration-500 ${
-                    i === currentSlide ? "w-10 bg-accent-400" : "w-5 bg-white/20"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ── BANNER ── */}
+      <PageBanner
+        eyebrow="Our Services"
+        title="E-Waste Management"
+        subtitle="Authorised recovery of metals and materials from end-of-life electronics."
+        image={lead.image}
+        breadcrumbs={[{ label: "Services", href: "/services" }, { label: "E-Waste Management" }]}
+      >
+        <PillLink href="/contact" variant="green">
+          Talk to Our Team <ArrowRight size={16} />
+        </PillLink>
+        <PillLink href="/schedule-pickup" variant="ghost">
+          <Truck size={16} /> Schedule a Free Pickup
+        </PillLink>
+      </PageBanner>
 
       {/* ── OVERVIEW ── */}
       <section className="bg-white py-16 lg:py-24">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.09em] mb-3" style={{ color: "var(--color-accent-500)" }}>
-                The Challenge
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <motion.div {...reveal}>
+            <SectionHeading eyebrow="The Challenge" title="India's E-Waste Problem Needs a Formal Solution" align="left" />
+            <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-secondary-600">
+              <p>
+                India generates over 1.7 million tonnes of electronic waste annually, yet less than a third reaches a formal recycling channel. The rest ends up in landfills, informal dismantling yards, or acid-leaching operations that poison groundwater and soil.
               </p>
-              <motion.h2
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight mb-5"
-                style={{ color: "var(--color-primary-950)" }}
-              >
-                India's E-Waste Problem Needs a Formal Solution
-              </motion.h2>
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={1}
-                className="space-y-4 text-[15px] leading-relaxed"
-                style={{ color: "var(--color-secondary-600)" }}
-              >
-                <p>
-                  India generates over 1.7 million tonnes of electronic waste annually, yet less than a third reaches a formal recycling channel. The rest ends up in landfills, informal dismantling yards, or acid-leaching operations that poison groundwater and soil.
-                </p>
-                <p>
-                  Advait Green Recycling bridges that gap. As a GPCB-authorised recycler, we process end-of-life electronics through our mechanised facility at Mahesana, Gujarat - recovering valuable metals and materials while ensuring hazardous fractions never reach the environment.
-                </p>
-                <p>
-                  Our processing line includes manual de-manufacturing bays, a primary shredder, magnetic and eddy-current separators, and density-based sorting systems. Recoverable metals - copper, aluminium, steel, gold, silver and palladium - are extracted and returned to the secondary raw material market.
-                </p>
-              </motion.div>
+              <p>
+                Advait Green Recycling bridges that gap. As a GPCB-authorised recycler, we process end-of-life electronics through our mechanised facility at Mahesana, Gujarat - recovering valuable metals and materials while ensuring hazardous fractions never reach the environment.
+              </p>
+              <p>
+                Our processing line includes manual de-manufacturing bays, a primary shredder, magnetic and eddy-current separators, and density-based sorting systems. Recoverable metals - copper, aluminium, steel, gold, silver and palladium - are extracted and returned to the secondary raw material market.
+              </p>
             </div>
+          </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="relative rounded-xl overflow-hidden"
-              style={{ aspectRatio: "4/3" }}
-            >
-              <img
-                src="/images/E-West-Managment-2.webp"
-                alt="E-waste recycling facility"
-                className="w-full h-full object-cover"
-              />
-              <div
-                className="absolute bottom-0 left-0 right-0 p-5"
-                style={{ background: "linear-gradient(to top, rgba(0,26,43,0.85), transparent)" }}
-              >
-                <p className="font-mono text-xs text-white/70 uppercase tracking-wider">GPCB Authorised Facility</p>
-                <p className="text-sm text-white mt-1">Vamaj, Mahesana - Gujarat</p>
+          <motion.div {...reveal} custom={1} className="relative">
+            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-xl">
+              <Image src="/images/E-West-Managment-2.webp" alt="E-waste recycling facility" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+            </div>
+            <div className="absolute -bottom-6 right-4 sm:-right-4 lg:-right-6 bg-primary-800 text-white rounded-2xl p-5 shadow-xl flex items-center gap-4 max-w-[290px]">
+              <span className="w-12 h-12 rounded-full bg-accent-500 flex items-center justify-center shrink-0">
+                <ShieldCheck size={24} />
+              </span>
+              <div>
+                <p className="font-heading font-bold leading-tight">GPCB Authorised Facility</p>
+                <p className="text-sm text-white/75">Vamaj, Mahesana - Gujarat</p>
               </div>
-            </motion.div>
+            </div>
+            <div className="hidden sm:block absolute -top-5 -left-5 w-28 h-28 rounded-2xl bg-accent-100 -z-10" />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── CAPABILITIES (former hero slides) ── */}
+      <section className="py-16 lg:py-24 bg-secondary-50">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+          <SectionHeading
+            eyebrow="Our Capabilities"
+            title="How We Recover Value From E-Waste"
+            className="mb-12"
+          />
+          <div className="grid md:grid-cols-2 gap-6">
+            {capabilities.map((c, i) => (
+              <motion.div
+                key={c.image}
+                {...reveal}
+                custom={i % 2}
+                className={`${
+                  i === capabilities.length - 1 && capabilities.length % 2 === 1 ? "md:col-span-2 md:w-[calc(50%-12px)] md:mx-auto " : ""
+                }group flex flex-col sm:flex-row bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-xl transition-shadow duration-300`}
+              >
+                <div className="relative sm:w-[40%] shrink-0 aspect-[16/10] sm:aspect-auto sm:min-h-[220px] overflow-hidden">
+                  <Image src={c.image} alt="" fill sizes="(min-width:768px) 20vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                </div>
+                <div className="p-6 lg:p-7 border-t-4 sm:border-t-0 sm:border-l-4 border-accent-500">
+                  <h3 className="font-heading text-xl font-bold text-primary-800 leading-snug mb-3">
+                    {c.title} <span className="text-accent-600">{c.highlight}</span>
+                  </h3>
+                  <p className="text-sm leading-relaxed text-secondary-600">{c.desc}</p>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ── UNDERSTANDING E-WASTE (E-Know) - Horizontal Journey ── */}
-      <ProcessTimeline
-        subtitle="E-Know"
-        title="Understanding E-Waste"
-        steps={journeySteps}
-      />
+      <ProcessTimeline subtitle="E-Know" title="Understanding E-Waste" steps={journeySteps} />
 
       {/* ── WHAT WE HANDLE ── */}
-      <HorizontalShowcase
-        eyebrow="Accepted Categories"
-        title="What We Handle"
-        items={wasteItems}
-      />
+      <HorizontalShowcase eyebrow="Accepted Categories" title="What We Handle" items={wasteItems} />
 
       {/* ── E-WASTE RECYCLING PROCESS ── */}
       <ProcessTimeline
@@ -393,23 +312,13 @@ export default function EWastePage() {
         variant="light"
         footer={
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <p
-              className="font-mono text-[10px] uppercase tracking-[0.09em] mr-1"
-              style={{ color: "var(--color-secondary-500)" }}
-            >
-              Recovered Output
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] mr-1 text-accent-700">Recovered Output</p>
             {["Aluminium", "Copper", "Plastic", "Iron", "Gold & Silver"].map((mat) => (
               <span
                 key={mat}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
-                style={{
-                  backgroundColor: "var(--color-secondary-50)",
-                  border: "1px solid var(--color-secondary-200)",
-                  color: "var(--color-primary-700)",
-                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-white border-2 border-accent-200 text-primary-800 shadow-sm"
               >
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--color-accent-500)" }} />
+                <span className="w-2 h-2 rounded-full bg-accent-500" />
                 {mat}
               </span>
             ))}
@@ -418,7 +327,7 @@ export default function EWastePage() {
       />
 
       {/* ── PROCESS FLOW DIAGRAM ── */}
-      <section className="py-16 lg:py-24 relative overflow-hidden" style={{ backgroundColor: "var(--color-secondary-50)" }}>
+      <section className="py-16 lg:py-24 relative overflow-hidden bg-secondary-50">
         <div
           className="absolute inset-0 opacity-[0.4]"
           style={{
@@ -427,19 +336,7 @@ export default function EWastePage() {
           }}
         />
         <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="text-center mb-14">
-            <p className="font-mono text-xs uppercase tracking-[0.09em] mb-3" style={{ color: "var(--color-accent-500)" }}>
-              Detailed Flow
-            </p>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[2.5rem] font-semibold tracking-tight" style={{ color: "var(--color-primary-950)" }}>
-              Process Flow Diagram
-            </h2>
-            <div className="flex items-center justify-center gap-2 mt-4">
-              <div className="w-12 h-[3px] rounded-full" style={{ backgroundColor: "var(--color-accent-500)" }} />
-              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--color-primary-500)" }} />
-              <div className="w-12 h-[3px] rounded-full" style={{ backgroundColor: "var(--color-accent-500)" }} />
-            </div>
-          </div>
+          <SectionHeading eyebrow="Detailed Flow" title="Process Flow Diagram" className="mb-14" />
 
           {/* ── DESKTOP FLOW ── */}
           <div className="hidden lg:block">
@@ -580,7 +477,7 @@ export default function EWastePage() {
             >
               <div className="flex items-center gap-3">
                 <div className="w-0 h-8" style={{ borderLeft: "2px dashed var(--color-secondary-300)" }} />
-                <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: "var(--color-secondary-400)" }}>Material Outputs</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--color-secondary-400)" }}>Material Outputs</span>
                 <div className="flex-1 h-0" style={{ borderTop: "1px solid var(--color-secondary-200)", minWidth: "200px" }} />
               </div>
             </motion.div>
@@ -683,7 +580,7 @@ export default function EWastePage() {
                     <item.icon size={20} strokeWidth={1.6} className="text-white" />
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] font-bold" style={{ color: "var(--color-accent-600)" }}>
+                    <span className="text-[11px] font-bold" style={{ color: "var(--color-accent-600)" }}>
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="text-sm font-semibold" style={{ color: "var(--color-primary-950)" }}>{item.label}</span>
@@ -698,7 +595,7 @@ export default function EWastePage() {
             ))}
 
             <div className="pt-6">
-              <p className="font-mono text-[10px] uppercase tracking-wider mb-3 text-center" style={{ color: "var(--color-secondary-400)" }}>Material Outputs</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] mb-3 text-center" style={{ color: "var(--color-secondary-400)" }}>Material Outputs</p>
               <div className="grid grid-cols-2 gap-3">
                 {[
                   { icon: Magnet, label: "Fe Metals", sub: "Iron, Steel", color: "signal" },
@@ -769,293 +666,150 @@ export default function EWastePage() {
         `}</style>
       </section>
 
+
       {/* ── COLLECTION & LOGISTICS ── */}
       <section className="bg-white py-16 lg:py-24">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.09em] mb-3" style={{ color: "var(--color-accent-500)" }}>
-                Pickup & Transport
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <motion.div {...reveal}>
+            <SectionHeading eyebrow="Pickup & Transport" title="E-Waste Collection & Logistics" align="left" />
+            <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-secondary-600">
+              <p>
+                E-waste is collected from your premises in sealed, GPS-tracked vehicles under a valid transport manifest. Weighment is recorded at pickup and verified again at our facility gate - ensuring full accountability from the moment material leaves your hands.
               </p>
-              <motion.h2
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight mb-5"
-                style={{ color: "var(--color-primary-950)" }}
-              >
-                E-Waste Collection & Logistics
-              </motion.h2>
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={1}
-                className="space-y-4 text-[15px] leading-relaxed"
-                style={{ color: "var(--color-secondary-600)" }}
-              >
-                <p>
-                  E-waste is collected from your premises in sealed, GPS-tracked vehicles under a valid transport manifest. Weighment is recorded at pickup and verified again at our facility gate - ensuring full accountability from the moment material leaves your hands.
-                </p>
-                <p>
-                  We operate our own fleet of collection vehicles and maintain partnerships with authorised logistics providers to cover locations across Gujarat and beyond. Whether you're a corporate office disposing of 500 laptops or a household clearing out old electronics, we handle the logistics end to end.
-                </p>
-              </motion.div>
-
-              <div className="grid grid-cols-2 gap-4 mt-8">
-                {[
-                  { icon: Truck, label: "GPS-Tracked Fleet", sub: "Sealed transport with manifest" },
-                  { icon: MapPin, label: "Pan-India Reach", sub: "Direct + partner logistics" },
-                  { icon: Clock, label: "Scheduled Pickups", sub: "At your convenience" },
-                  { icon: Phone, label: "Dedicated Support", sub: "Toll-free helpline" },
-                ].map((item, i) => (
-                  <motion.div
-                    key={item.label}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: 0.2 + i * 0.08 }}
-                    className="flex items-start gap-3 p-3 rounded-lg border"
-                    style={{ borderColor: "var(--color-secondary-100)" }}
-                  >
-                    <div
-                      className="w-9 h-9 rounded-md flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: "var(--color-primary-50)" }}
-                    >
-                      <item.icon size={18} strokeWidth={1.8} style={{ color: "var(--color-primary-700)" }} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold" style={{ color: "var(--color-primary-950)" }}>{item.label}</p>
-                      <p className="text-xs" style={{ color: "var(--color-secondary-500)" }}>{item.sub}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+              <p>
+                We operate our own fleet of collection vehicles and maintain partnerships with authorised logistics providers to cover locations across Gujarat and beyond. Whether you&apos;re a corporate office disposing of 500 laptops or a household clearing out old electronics, we handle the logistics end to end.
+              </p>
             </div>
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="relative rounded-xl overflow-hidden"
-              style={{ aspectRatio: "4/3" }}
-            >
-              <img
-                src="/images/E-Waste-Collection-Logistics.webp"
-                alt="E-waste collection and transport"
-                className="w-full h-full object-cover"
-              />
-              <div
-                className="absolute bottom-0 left-0 right-0 p-5"
-                style={{ background: "linear-gradient(to top, rgba(0,26,43,0.85), transparent)" }}
-              >
-                <p className="font-mono text-xs text-white/70 uppercase tracking-wider">Secure Collection</p>
-                <p className="text-sm text-white mt-1">Sealed, manifest-based transport across India</p>
+            <div className="grid sm:grid-cols-2 gap-4 mt-8">
+              {collectionFeatures.map((item, i) => (
+                <motion.div
+                  key={item.label}
+                  {...reveal}
+                  custom={i}
+                  className="group flex items-start gap-3 p-4 rounded-2xl bg-white shadow-card hover:shadow-lg transition-shadow"
+                >
+                  <span className="w-11 h-11 rounded-full bg-accent-50 text-accent-700 flex items-center justify-center shrink-0 transition-colors group-hover:bg-accent-600 group-hover:text-white">
+                    <item.icon size={20} />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-primary-800">{item.label}</p>
+                    <p className="text-xs text-secondary-600 mt-0.5">{item.sub}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div {...reveal} custom={1} className="relative">
+            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-xl">
+              <Image src="/images/E-Waste-Collection-Logistics.webp" alt="E-waste collection and transport" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+            </div>
+            <div className="absolute -bottom-6 left-6 bg-white rounded-2xl px-6 py-4 shadow-xl flex items-center gap-3 max-w-[320px]">
+              <Truck size={28} className="text-accent-600 shrink-0" />
+              <div>
+                <p className="font-heading font-bold text-primary-800 leading-tight">Secure Collection</p>
+                <p className="text-xs text-secondary-500">Sealed, manifest-based transport across India</p>
               </div>
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
       {/* ── HAZARDOUS SUBSTANCES ── */}
-      <section className="py-16 lg:py-24" style={{ backgroundColor: "var(--color-secondary-50)" }}>
+      <section className="py-16 lg:py-24 bg-secondary-50">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <p className="font-mono text-xs uppercase tracking-[0.09em] mb-3" style={{ color: "var(--color-accent-500)" }}>
-              Safety First
-            </p>
-            <motion.h2
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeUp}
-              className="font-heading text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight mb-4"
-              style={{ color: "var(--color-primary-950)" }}
-            >
-              Treatment of Hazardous Substances
-            </motion.h2>
-            <p className="text-[15px] leading-relaxed" style={{ color: "var(--color-secondary-600)" }}>
-              Electronic waste contains substances that are toxic to humans and the environment. We carefully separate and dispose of every hazardous fraction per CPCB guidelines - never dumped in landfills.
-            </p>
-          </div>
+          <SectionHeading
+            eyebrow="Safety First"
+            title="Treatment of Hazardous Substances"
+            intro="Electronic waste contains substances that are toxic to humans and the environment. We carefully separate and dispose of every hazardous fraction per CPCB guidelines - never dumped in landfills."
+            className="mb-12"
+          />
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[
-              { name: "Lead", symbol: "Pb", risk: "Nervous system disorders", source: "Solder, CRT monitors, batteries" },
-              { name: "Mercury", symbol: "Hg", risk: "Neuro & groundwater contamination", source: "Flat-screen displays, switches" },
-              { name: "Cadmium", symbol: "Cd", risk: "Carcinogenic on exposure", source: "Batteries, circuit boards, coatings" },
-              { name: "PVC", symbol: "PVC", risk: "Releases chlorinated dioxins", source: "Wire & cable insulation" },
-              { name: "BFR", symbol: "BFR", risk: "Endocrine disruptors", source: "Plastic casings, circuit boards" },
-            ].map((item, i) => (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
+            {hazardous.map((item, i) => (
               <motion.div
                 key={item.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="group relative rounded-xl p-5 bg-white border overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
-                style={{ borderColor: "var(--color-secondary-200)" }}
+                {...reveal}
+                custom={i}
+                className="group relative rounded-2xl p-6 bg-white shadow-card hover:shadow-xl border-t-4 border-accent-500 overflow-hidden transition-shadow flex flex-col"
               >
-                <span
-                  className="absolute -right-2 -top-3 font-heading font-bold text-[72px] leading-none select-none pointer-events-none"
-                  style={{ color: "var(--color-secondary-100)" }}
-                >
+                <span className="absolute -right-2 -top-3 font-heading font-bold text-[72px] leading-none select-none pointer-events-none text-secondary-100">
                   {item.symbol}
                 </span>
-
-                <div className="relative">
-                  <div
-                    className="w-10 h-10 rounded-lg flex items-center justify-center mb-4 font-heading text-sm font-bold"
-                    style={{ backgroundColor: "var(--color-primary-50)", color: "var(--color-primary-700)", border: "1px solid var(--color-primary-200)" }}
-                  >
+                <div className="relative flex-1">
+                  <span className="w-12 h-12 rounded-full flex items-center justify-center mb-4 font-heading text-sm font-bold bg-primary-50 text-primary-700 transition-colors group-hover:bg-accent-600 group-hover:text-white">
                     {item.symbol}
-                  </div>
-                  <h4 className="text-base font-semibold mb-1.5" style={{ color: "var(--color-primary-950)" }}>{item.name}</h4>
-                  <p className="text-xs font-medium mb-2" style={{ color: "var(--color-secondary-700)" }}>{item.risk}</p>
-                  <p className="text-xs leading-relaxed" style={{ color: "var(--color-secondary-500)" }}>
-                    Found in: {item.source}
-                  </p>
+                  </span>
+                  <h3 className="font-heading text-lg font-bold text-primary-800 mb-1.5">{item.name}</h3>
+                  <p className="text-sm font-medium text-secondary-800 mb-2">{item.risk}</p>
+                  <p className="text-xs leading-relaxed text-secondary-600">Found in: {item.source}</p>
                 </div>
-
-                <div
-                  className="mt-4 pt-3 flex items-center gap-1.5 text-xs font-medium"
-                  style={{ borderTop: "1px solid var(--color-secondary-100)", color: "var(--color-accent-600)" }}
-                >
-                  <ShieldCheck size={12} />
+                <div className="relative mt-4 pt-3 flex items-center gap-1.5 text-xs font-semibold border-t border-secondary-100 text-accent-700">
+                  <ShieldCheck size={14} />
                   Safely separated & disposed
                 </div>
               </motion.div>
             ))}
           </div>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.5 }}
-            className="text-center text-xs mt-8"
-            style={{ color: "var(--color-secondary-500)" }}
-          >
+          <p className="text-center text-sm mt-8 text-secondary-600">
             All hazardous fractions are channelled to CPCB-authorised downstream processors with full documentation
-          </motion.p>
+          </p>
         </div>
       </section>
 
       {/* ── DATA SECURITY & DESTRUCTION ── */}
       <section className="py-16 lg:py-24 bg-white">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            {/* Left - Content */}
-            <motion.div
-              initial={{ opacity: 0, x: -24 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5" style={{ backgroundColor: "var(--color-primary-50)", border: "1px solid var(--color-primary-200)" }}>
-                <Lock size={14} style={{ color: "var(--color-primary-700)" }} />
-                <span className="font-mono text-xs uppercase tracking-[0.09em]" style={{ color: "var(--color-primary-700)" }}>Confidentiality</span>
-              </div>
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          <motion.div {...reveal}>
+            <SectionHeading
+              eyebrow="Confidentiality"
+              title={
+                <>
+                  Data Security & <span className="text-accent-600">Destruction</span>
+                </>
+              }
+              align="left"
+            />
+            <p className="mt-5 mb-4 text-[15px] leading-relaxed text-secondary-600">
+              When electronic equipment is retired, the data it carries doesn&apos;t disappear with a factory reset. Hard drives, SSDs, tapes and mobile devices retain recoverable information that can expose organisations to data breaches, regulatory penalties and reputational damage.
+            </p>
+            <p className="mb-8 text-[15px] leading-relaxed text-secondary-600">
+              Advait Green takes complete responsibility for destroying all embedded data. Every device is logged by serial number, and you receive a Certificate of Data Destruction listing each unit processed.
+            </p>
+            <PillLink href="/contact" variant="navy">
+              Talk to Us About Data Destruction <ArrowRight size={16} />
+            </PillLink>
+          </motion.div>
 
-              <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight mb-4" style={{ color: "var(--color-primary-950)" }}>
-                Data Security &{" "}
-                <span style={{ color: "var(--color-accent-600)" }}>Destruction</span>
-              </h2>
-              <p className="text-[15px] leading-relaxed mb-4" style={{ color: "var(--color-secondary-600)" }}>
-                When electronic equipment is retired, the data it carries doesn't disappear with a factory reset. Hard drives, SSDs, tapes and mobile devices retain recoverable information that can expose organisations to data breaches, regulatory penalties and reputational damage.
-              </p>
-              <p className="text-[15px] leading-relaxed mb-8" style={{ color: "var(--color-secondary-600)" }}>
-                Advait Green takes complete responsibility for destroying all embedded data. Every device is logged by serial number, and you receive a Certificate of Data Destruction listing each unit processed.
-              </p>
-
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-white transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
-                style={{ backgroundColor: "var(--color-primary-700)" }}
+          <div className="grid sm:grid-cols-2 gap-5">
+            {destructionMethods.map((method, i) => (
+              <motion.div
+                key={method.title}
+                {...reveal}
+                custom={i}
+                className="group rounded-2xl p-6 bg-white shadow-card hover:shadow-xl transition-shadow"
               >
-                Talk to Us About Data Destruction <ArrowRight size={15} />
-              </Link>
-            </motion.div>
+                <span className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 bg-primary-50 text-primary-600 transition-colors group-hover:bg-accent-600 group-hover:text-white">
+                  <method.icon size={22} />
+                </span>
+                <h3 className="font-heading text-base font-bold text-primary-800 mb-1.5">{method.title}</h3>
+                <p className="text-sm leading-relaxed text-secondary-600">{method.desc}</p>
+              </motion.div>
+            ))}
 
-            {/* Right - Methods grid */}
-            <motion.div
-              initial={{ opacity: 0, x: 24 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.15 }}
-              className="grid grid-cols-2 gap-4"
-            >
-              {[
-                {
-                  icon: Boxes,
-                  title: "Physical Shredding",
-                  desc: "Devices reduced to irrecoverable fragments through industrial-grade shredders",
-                  accent: "var(--color-primary-700)",
-                },
-                {
-                  icon: Magnet,
-                  title: "Degaussing",
-                  desc: "Magnetic media rendered permanently unreadable via high-intensity electromagnetic field",
-                  accent: "var(--color-accent-600)",
-                },
-                {
-                  icon: SlidersHorizontal,
-                  title: "NIST 800-88 Wiping",
-                  desc: "Multi-pass overwrite with verification - compliant with global data destruction standards",
-                  accent: "var(--color-primary-700)",
-                },
-                {
-                  icon: Eye,
-                  title: "Witnessed Destruction",
-                  desc: "On-site or CCTV-monitored destruction room with restricted access for high-security needs",
-                  accent: "var(--color-accent-600)",
-                },
-              ].map((method, i) => (
-                <motion.div
-                  key={method.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: 0.2 + i * 0.1 }}
-                  className="rounded-xl p-5 border transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
-                  style={{ borderColor: "var(--color-secondary-100)", backgroundColor: "var(--color-secondary-50)" }}
-                >
-                  <div
-                    className="w-11 h-11 rounded-lg flex items-center justify-center mb-4"
-                    style={{ backgroundColor: `color-mix(in srgb, ${method.accent} 10%, transparent)` }}
-                  >
-                    <method.icon size={22} strokeWidth={1.6} style={{ color: method.accent }} />
-                  </div>
-                  <h4 className="text-sm font-semibold mb-1.5" style={{ color: "var(--color-primary-950)" }}>
-                    {method.title}
-                  </h4>
-                  <p className="text-xs leading-relaxed" style={{ color: "var(--color-secondary-500)" }}>
-                    {method.desc}
-                  </p>
-                </motion.div>
-              ))}
-
-              {/* Compliance badge spanning full width */}
-              <div
-                className="col-span-2 flex items-center gap-4 rounded-xl px-5 py-4 border"
-                style={{ backgroundColor: "var(--color-primary-50)", borderColor: "var(--color-primary-200)" }}
-              >
-                <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: "var(--color-primary-700)" }}>
-                  <ShieldCheck size={20} className="text-white" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold" style={{ color: "var(--color-primary-950)" }}>
-                    Compliant with IT Act, RBI, SEBI & HIPAA
-                  </p>
-                  <p className="text-xs" style={{ color: "var(--color-secondary-500)" }}>
-                    Serial-level tracking · Certificate of Data Destruction · Chain-of-custody documentation
-                  </p>
-                </div>
+            <div className="sm:col-span-2 flex items-center gap-4 rounded-2xl px-6 py-5 bg-primary-800 text-white shadow-lg">
+              <span className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-accent-500">
+                <ShieldCheck size={22} />
+              </span>
+              <div>
+                <p className="font-heading font-bold">Compliant with IT Act, RBI, SEBI & HIPAA</p>
+                <p className="text-xs sm:text-sm text-white/75 mt-0.5">
+                  Serial-level tracking · Certificate of Data Destruction · Chain-of-custody documentation
+                </p>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
@@ -1069,35 +823,30 @@ export default function EWastePage() {
       />
 
       {/* ── CTA BAND ── */}
-      <section className="bg-primary-900 py-14 lg:py-20 relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
-          }}
-        />
+      <section className="relative py-16 lg:py-20 overflow-hidden bg-primary-900">
+        <Image src="/images/home_bg.webp" alt="" fill sizes="100vw" className="object-cover opacity-15" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-950/90 via-primary-900/85 to-primary-700/80" />
         <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 text-center">
-          <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-white tracking-tight mb-4 max-w-[600px] mx-auto">
-            Have Waste Sitting in Storage? Let's Move It Responsibly.
-          </h2>
-          <p className="text-secondary-300 text-sm sm:text-base max-w-[520px] mx-auto mb-8 leading-relaxed">
-            Tell us what you have and where it is. We'll come back within one working day with a collection plan and an indicative valuation.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link
-              href="/schedule-pickup"
-              className="inline-flex items-center gap-2 bg-accent-600 hover:bg-accent-700 text-white px-6 py-3 rounded text-sm font-semibold transition-colors"
-            >
-              Schedule a Free Pickup <ArrowRight size={15} />
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 border border-white/20 hover:bg-white/8 text-white px-6 py-3 rounded text-sm font-semibold transition-colors"
-            >
+          <SectionHeading
+            eyebrow="Get Started"
+            title="Have Waste Sitting in Storage? Let's Move It Responsibly."
+            intro="Tell us what you have and where it is. We'll come back within one working day with a collection plan and an indicative valuation."
+            tone="dark"
+          />
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/80">
+            {["Free doorstep pickup", "Certificate of Recycling", "Certified data destruction"].map((t) => (
+              <li key={t} className="inline-flex items-center gap-1.5">
+                <CheckCircle2 size={16} className="text-accent-400" /> {t}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <PillLink href="/schedule-pickup" variant="green">
+              Schedule a Free Pickup <ArrowRight size={16} />
+            </PillLink>
+            <PillLink href="/contact" variant="ghost">
               Contact Us
-            </Link>
+            </PillLink>
           </div>
         </div>
       </section>

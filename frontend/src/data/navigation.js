@@ -28,6 +28,10 @@ export const companyInfo = {
   phoneEWaste: "+91 90163 33760",
   phonePlastic: "+91 90163 33760",
   email: "info@advaitgreen.com",
+  // WhatsApp chat link (floating button + homepage card). Uses the toll-free / e-waste line.
+  whatsapp: "https://wa.me/919016333760",
+  // Google Maps search for the facility ("Locate Us" links).
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Vamaj+Road+Vamaj+Mahesana+Gujarat+382728",
   address: {
     corporate: "No. 2016 (New Survey No. 2103)/B/2, Vamaj Road, Vamaj, Mahesana, Gujarat – 382728",
     facility: "No. 2016 (New Survey No. 2103)/B/2, Vamaj Road, Vamaj, Mahesana, Gujarat – 382728",

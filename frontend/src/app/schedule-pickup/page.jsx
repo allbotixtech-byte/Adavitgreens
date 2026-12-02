@@ -10,6 +10,9 @@ import {
   Headset, Scale,
 } from "lucide-react";
 import { companyInfo } from "@/data/navigation";
+import PageBanner from "@/components/ui/PageBanner";
+import SectionHeading from "@/components/ui/SectionHeading";
+import PillLink, { pillClasses } from "@/components/ui/PillLink";
 
 /* ── DATA ── */
 
@@ -65,7 +68,7 @@ const fieldStyle = {
   width: "100%",
   fontSize: "0.875rem",
   padding: "0.75rem 1rem",
-  borderRadius: "8px",
+  borderRadius: "12px",
   backgroundColor: "var(--color-secondary-50)",
   border: "1px solid #E4EBE6",
   color: "var(--color-secondary-900)",
@@ -76,7 +79,7 @@ const fieldStyle = {
 function Field({ label, required, children, className = "" }) {
   return (
     <div className={className}>
-      <label className="block text-xs font-semibold mb-1.5" style={{ color: "var(--color-secondary-700)" }}>
+      <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-primary-800">
         {label} {required && <span style={{ color: "var(--color-accent-600)" }}>*</span>}
       </label>
       {children}
@@ -86,16 +89,11 @@ function Field({ label, required, children, className = "" }) {
 
 function SectionLabel({ icon: Icon, children }) {
   return (
-    <div className="flex items-center gap-2.5 mb-4">
-      <div
-        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-        style={{ backgroundColor: "var(--color-primary-50)", border: "1px solid var(--color-primary-200)" }}
-      >
-        <Icon size={16} strokeWidth={1.8} style={{ color: "var(--color-primary-700)" }} />
-      </div>
-      <h3 className="font-heading text-sm font-semibold" style={{ color: "var(--color-primary-950)" }}>
-        {children}
-      </h3>
+    <div className="flex items-center gap-3 mb-4 pb-3 border-b border-secondary-100">
+      <span className="w-10 h-10 rounded-full bg-primary-700 text-white flex items-center justify-center shrink-0">
+        <Icon size={18} strokeWidth={1.9} />
+      </span>
+      <h3 className="font-heading text-base sm:text-lg font-bold text-primary-800">{children}</h3>
     </div>
   );
 }
@@ -149,74 +147,30 @@ export default function SchedulePickupPage() {
 
   return (
     <>
-      {/* ── HERO ── */}
-      <section className="relative h-screen min-h-[600px] bg-primary-950 overflow-hidden flex items-end sm:items-center pb-16 sm:pb-0">
-        <img
-          src="/images/E-West-Managment-4.webp"
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/65" />
-
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 w-full pt-28 sm:pt-0">
-          <div className="max-w-[640px]">
-            <nav className="flex items-center gap-2 text-xs mb-5 sm:mb-7">
-              <Link href="/" className="text-white/60 hover:text-white transition-colors">Home</Link>
-              <ChevronRight size={12} className="text-white/30" />
-              <span style={{ color: "var(--color-accent-400)" }}>Schedule a Pickup</span>
-            </nav>
-
-            <motion.p
-              initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4 }}
-              className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.09em] text-accent-400 mb-3 sm:mb-4"
-            >
-              Free Collection · Pan-India
-            </motion.p>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.05 }}
-              className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-white leading-[1.1] tracking-tight mb-4"
-            >
-              Schedule a Free Pickup.{" "}
-              <span style={{ color: "var(--color-accent-400)" }}>We'll Do the Rest.</span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-white/85 text-sm sm:text-base lg:text-lg leading-relaxed max-w-[52ch] mb-7 sm:mb-8"
-            >
-              Tell us what you have and where it is. We come back within one working day with a collection slot and an indicative valuation — no minimum quantity.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.16 }}
-              className="flex flex-wrap gap-x-5 gap-y-2.5"
-            >
-              {assurances.slice(0, 3).map((a) => (
-                <span key={a.text} className="inline-flex items-center gap-2 text-xs text-white/75">
-                  <a.icon size={14} style={{ color: "var(--color-accent-400)" }} />
-                  {a.text}
-                </span>
-              ))}
-            </motion.div>
-          </div>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Free Collection · Pan-India"
+        title={<>Schedule a Free Pickup. <span className="text-accent-400">We&apos;ll Do the Rest.</span></>}
+        subtitle="Tell us what you have and where it is; we confirm a slot within one working day."
+        image="/images/E-West-Managment-4.webp"
+        breadcrumbs={[{ label: "Schedule a Pickup" }]}
+      >
+        <PillLink href="#pickup-form" variant="green">
+          Request a Pickup <ArrowRight size={16} />
+        </PillLink>
+        <PillLink href="/contact" variant="ghost">
+          <Phone size={16} /> Contact Us
+        </PillLink>
+      </PageBanner>
 
       {/* ── FORM + SIDEBAR ── */}
-      <section className="py-14 sm:py-16 lg:py-24" style={{ backgroundColor: "var(--color-secondary-50)" }}>
+      <section id="pickup-form" className="py-14 sm:py-16 lg:py-20 bg-secondary-50 scroll-mt-[140px]">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           <div className="grid lg:grid-cols-[1.55fr_1fr] gap-6 lg:gap-8 items-start">
 
             {/* ── FORM ── */}
             <motion.div
               initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}
-              className="rounded-2xl border bg-white p-5 sm:p-8 lg:p-10"
-              style={{ borderColor: "var(--color-secondary-200)" }}
+              className="rounded-2xl bg-white shadow-card border-t-4 border-accent-500 p-5 sm:p-8 lg:p-10"
             >
               {submitted ? (
                 <div className="text-center py-10 sm:py-16">
@@ -226,39 +180,24 @@ export default function SchedulePickupPage() {
                   >
                     <CheckCircle2 size={30} strokeWidth={1.7} style={{ color: "var(--color-accent-600)" }} />
                   </div>
-                  <h2 className="font-heading text-xl sm:text-2xl font-semibold mb-3" style={{ color: "var(--color-primary-950)" }}>
+                  <h2 className="font-heading text-xl sm:text-2xl font-bold mb-3 text-primary-800">
                     Pickup Request Received
                   </h2>
                   <p className="text-sm leading-relaxed max-w-[46ch] mx-auto mb-7" style={{ color: "var(--color-secondary-600)" }}>
                     Thank you{form.name ? `, ${form.name.split(" ")[0]}` : ""}. Our collection team will call you within one working day to confirm the slot and share an indicative valuation.
                   </p>
                   <div className="flex flex-wrap justify-center gap-3">
-                    <Link
-                      href="/"
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-white transition-all hover:-translate-y-0.5"
-                      style={{ backgroundColor: "var(--color-accent-600)" }}
-                    >
+                    <PillLink href="/" variant="green">
                       Back to Home <ArrowRight size={15} />
-                    </Link>
-                    <Link
-                      href="/services"
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold border transition-colors"
-                      style={{ borderColor: "var(--color-secondary-200)", color: "var(--color-secondary-700)" }}
-                    >
+                    </PillLink>
+                    <PillLink href="/services" variant="outline">
                       Explore Services
-                    </Link>
+                    </PillLink>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-8">
-                  <div>
-                    <p className="font-mono text-xs uppercase tracking-[0.09em] mb-2" style={{ color: "var(--color-accent-500)" }}>
-                      Pickup Request
-                    </p>
-                    <h2 className="font-heading text-xl sm:text-2xl font-semibold tracking-tight" style={{ color: "var(--color-primary-950)" }}>
-                      Tell Us What to Collect
-                    </h2>
-                  </div>
+                  <SectionHeading eyebrow="Pickup Request" title="Tell Us What to Collect" align="left" />
 
                   {error && (
                     <div
@@ -360,12 +299,7 @@ export default function SchedulePickupPage() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg text-sm font-semibold text-white transition-all duration-200 cursor-pointer disabled:cursor-not-allowed hover:-translate-y-0.5 disabled:hover:translate-y-0"
-                      style={{
-                        backgroundColor: "var(--color-accent-600)",
-                        opacity: submitting ? 0.75 : 1,
-                        boxShadow: "0 8px 22px rgba(22,168,0,0.22)",
-                      }}
+                      className={pillClasses("green", "px-8 py-3.5 cursor-pointer shadow-md")}
                     >
                       {submitting ? (<><Loader2 size={16} className="animate-spin" /> Submitting…</>)
                                   : (<>Request Pickup <ArrowRight size={16} /></>)}
@@ -381,30 +315,30 @@ export default function SchedulePickupPage() {
             {/* ── SIDEBAR ── */}
             <motion.aside
               initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={1}
-              className="space-y-5 lg:sticky lg:top-24"
+              className="space-y-5 lg:sticky lg:top-[150px]"
             >
               {/* What happens next */}
-              <div className="rounded-2xl border bg-white p-6" style={{ borderColor: "var(--color-secondary-200)" }}>
-                <h3 className="font-heading text-base font-semibold mb-5" style={{ color: "var(--color-primary-950)" }}>
-                  What Happens Next
-                </h3>
-                <ol className="space-y-4">
+              <div className="relative overflow-hidden rounded-2xl p-6 sm:p-7 bg-gradient-to-br from-primary-900 to-primary-700 text-white shadow-card">
+                <div className="absolute -right-12 -top-12 w-40 h-40 rounded-full border-[26px] border-accent-500/15" />
+                <p className="relative inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent-300 mb-2">
+                  <span className="h-[2px] w-6 rounded-full bg-accent-500" /> How It Works
+                </p>
+                <h3 className="relative font-heading text-xl font-bold mb-6">What Happens Next</h3>
+                <ol className="relative space-y-1">
                   {steps.map((s, i) => (
-                    <li key={s.title} className="flex gap-3.5">
+                    <li key={s.title} className="flex gap-4">
                       <div className="flex flex-col items-center shrink-0">
-                        <div
-                          className="w-8 h-8 rounded-full flex items-center justify-center font-mono text-[11px] font-bold"
-                          style={{ backgroundColor: "var(--color-primary-700)", color: "#ffffff" }}
-                        >
-                          {i + 1}
+                        <div className="w-10 h-10 rounded-full flex items-center justify-center bg-accent-500 text-white">
+                          <s.icon size={18} />
                         </div>
-                        {i < steps.length - 1 && (
-                          <div className="w-px flex-1 mt-1.5" style={{ backgroundColor: "var(--color-secondary-200)" }} />
-                        )}
+                        {i < steps.length - 1 && <div className="w-[2px] flex-1 my-1 bg-white/15 min-h-[18px]" />}
                       </div>
-                      <div className="pb-1">
-                        <p className="text-sm font-semibold mb-0.5" style={{ color: "var(--color-primary-950)" }}>{s.title}</p>
-                        <p className="text-xs leading-relaxed" style={{ color: "var(--color-secondary-600)" }}>{s.desc}</p>
+                      <div className="pb-4">
+                        <p className="text-sm font-bold mb-0.5">
+                          <span className="text-accent-300 mr-1.5">0{i + 1}</span>
+                          {s.title}
+                        </p>
+                        <p className="text-xs leading-relaxed text-white/70">{s.desc}</p>
                       </div>
                     </li>
                   ))}
@@ -412,56 +346,50 @@ export default function SchedulePickupPage() {
               </div>
 
               {/* Accepted materials */}
-              <div className="rounded-2xl border bg-white p-6" style={{ borderColor: "var(--color-secondary-200)" }}>
-                <h3 className="font-heading text-base font-semibold mb-4" style={{ color: "var(--color-primary-950)" }}>
+              <div className="rounded-2xl bg-white shadow-card p-6">
+                <h3 className="font-heading text-lg font-bold mb-4 text-primary-800">
                   What We Collect
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {accepted.map((a) => (
                     <span
                       key={a.label}
-                      className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium"
-                      style={{ borderColor: "var(--color-secondary-200)", color: "var(--color-secondary-700)" }}
+                      className="inline-flex items-center gap-2 rounded-full bg-accent-50 border border-accent-200 px-3 py-1.5 text-xs font-semibold text-primary-800"
                     >
-                      <a.icon size={14} strokeWidth={1.8} style={{ color: "var(--color-primary-700)" }} />
+                      <a.icon size={14} strokeWidth={1.9} className="text-accent-700" />
                       {a.label}
                     </span>
                   ))}
                 </div>
                 <Link
                   href="/services"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold mt-4 transition-colors"
-                  style={{ color: "var(--color-primary-700)" }}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold mt-4 text-accent-700 hover:text-accent-800 transition-colors"
                 >
                   See all services <ChevronRight size={13} />
                 </Link>
               </div>
 
               {/* Talk to a person */}
-              <div className="rounded-2xl p-6" style={{ backgroundColor: "var(--color-primary-700)" }}>
-                <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
-                  style={{ backgroundColor: "rgba(255,255,255,0.12)" }}
-                >
-                  <Headset size={20} strokeWidth={1.7} style={{ color: "var(--color-accent-400)" }} />
-                </div>
-                <h3 className="font-heading text-base font-semibold text-white mb-1.5">Prefer to Talk?</h3>
-                <p className="text-xs leading-relaxed mb-4" style={{ color: "var(--color-primary-200)" }}>
+              <div className="group rounded-2xl bg-white shadow-card border-t-4 border-accent-500 p-6">
+                <span className="w-12 h-12 rounded-full bg-primary-700 text-white flex items-center justify-center mb-4 transition-colors group-hover:bg-accent-600">
+                  <Headset size={22} strokeWidth={1.8} />
+                </span>
+                <h3 className="font-heading text-lg font-bold text-primary-800 mb-1.5">Prefer to Talk?</h3>
+                <p className="text-sm leading-relaxed mb-4 text-secondary-600">
                   Large consignment, plant closure or a decommission with a deadline? Call us and we will scope it.
                 </p>
                 <a
                   href={`tel:${companyInfo.tollFree.replace(/\s/g, "")}`}
-                  className="flex items-center gap-2.5 text-sm font-semibold text-white mb-2.5"
+                  className="flex items-center gap-2.5 text-sm font-semibold text-primary-800 hover:text-accent-700 mb-2.5"
                 >
-                  <Phone size={15} style={{ color: "var(--color-accent-400)" }} />
+                  <Phone size={15} className="text-accent-600" />
                   {companyInfo.tollFree}
                 </a>
                 <a
                   href={`mailto:${companyInfo.email}`}
-                  className="flex items-center gap-2.5 text-sm break-all"
-                  style={{ color: "var(--color-primary-200)" }}
+                  className="flex items-center gap-2.5 text-sm break-all text-secondary-600 hover:text-accent-700"
                 >
-                  <Mail size={15} style={{ color: "var(--color-accent-400)" }} />
+                  <Mail size={15} className="text-accent-600" />
                   {companyInfo.email}
                 </a>
               </div>
@@ -471,9 +399,10 @@ export default function SchedulePickupPage() {
       </section>
 
       {/* ── ASSURANCES ── */}
-      <section className="py-14 sm:py-16 lg:py-20 bg-white">
+      <section className="py-16 lg:py-20 bg-white">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-[1100px] mx-auto">
+          <SectionHeading eyebrow="Why Book With Us" title="Every Pickup, Fully Accountable" className="mb-10" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {assurances.map((a, i) => (
               <motion.div
                 key={a.text}
@@ -481,47 +410,35 @@ export default function SchedulePickupPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.07 }}
-                className="flex items-start gap-3 rounded-xl border p-5"
-                style={{ borderColor: "var(--color-secondary-200)", backgroundColor: "var(--color-secondary-50)" }}
+                className="group text-center rounded-2xl bg-white shadow-card border border-secondary-100 border-t-4 border-t-accent-500 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
               >
-                <div
-                  className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: "var(--color-primary-50)", border: "1px solid var(--color-primary-200)" }}
-                >
-                  <a.icon size={17} strokeWidth={1.8} style={{ color: "var(--color-primary-700)" }} />
-                </div>
-                <p className="text-[13px] font-medium leading-snug pt-1.5" style={{ color: "var(--color-secondary-700)" }}>
-                  {a.text}
-                </p>
+                <span className="mx-auto w-14 h-14 rounded-full bg-accent-50 text-accent-700 flex items-center justify-center mb-4 transition-colors group-hover:bg-accent-600 group-hover:text-white">
+                  <a.icon size={24} strokeWidth={1.8} />
+                </span>
+                <p className="font-heading text-[15px] font-bold leading-snug text-primary-800">{a.text}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CTA BAND ── */}
-      <section className="bg-primary-900 py-14 lg:py-20 relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
-          }}
-        />
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 text-center">
-          <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-white tracking-tight mb-4 max-w-[620px] mx-auto">
-            Not Sure Which Category Your Waste Falls Under?
-          </h2>
-          <p className="text-secondary-300 text-sm sm:text-base max-w-[520px] mx-auto mb-8 leading-relaxed">
-            Describe it in the form above, or talk to our team — we will tell you what the law requires of you and how we would handle it.
-          </p>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 border border-white/20 hover:bg-white/8 text-white px-6 py-3 rounded text-sm font-semibold transition-colors"
-          >
-            Contact Our Team <ArrowRight size={15} />
-          </Link>
+      {/* ── CTA ── */}
+      <section className="pb-16 lg:pb-20 bg-white">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary-900 via-primary-800 to-primary-600 px-6 py-10 sm:px-12 sm:py-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="absolute -right-16 -bottom-16 w-56 h-56 rounded-full border-[36px] border-accent-500/15" />
+            <div className="relative max-w-[640px]">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight mb-3">
+                Not Sure Which Category Your Waste Falls Under?
+              </h2>
+              <p className="text-white/75 text-sm sm:text-base leading-relaxed">
+                Describe it in the form above, or talk to our team. We will tell you what the law requires of you and how we would handle it.
+              </p>
+            </div>
+            <PillLink href="/contact" variant="white" className="relative self-start lg:self-auto shrink-0">
+              Contact Our Team <ArrowRight size={15} />
+            </PillLink>
+          </div>
         </div>
       </section>
     </>

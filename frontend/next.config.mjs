@@ -12,6 +12,11 @@ const nextConfig = {
    * a running `next dev` is serving.
    */
   distDir: process.env.NEXT_BUILD_DIR || ".next",
+
+  experimental: {
+    /** Set by the Next.js security upgrade (16.4.1 → 16.4.6). */
+    agentUpgrade: "security",
+  },
 };
 
 export default nextConfig;

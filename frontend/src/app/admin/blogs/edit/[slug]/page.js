@@ -3,8 +3,11 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Save } from "lucide-react";
+import { Save } from "lucide-react";
 import { getAdminBlogBySlug, updateBlog } from "@/lib/adminApi";
+import {
+  PageHeader, Card, FormSection, FormError, CheckboxRow, SkeletonBlock, labelClass, fileInputClass, pillPrimary, pillSecondary,
+} from "@/components/admin/AdminUI";
 
 const categories = ["E-Waste", "Circular Economy", "EPR", "Data Security", "Sustainability", "Recycling Technology", "Responsible Business"];
 
@@ -45,68 +48,103 @@ export default function EditBlogPage() {
     } finally { setSaving(false); }
   };
 
-  if (loading) return <p className="text-slate-400 text-center py-12">Loading...</p>;
+  const header = (
+    <PageHeader
+      backHref="/admin/blogs"
+      backLabel="Back to blog posts"
+      eyebrow="Content"
+      title="Edit Blog Post"
+      description="Update the article, its listing card or its visibility."
+    />
+  );
+
+  if (loading) {
+    return (
+      <div className="max-w-4xl space-y-6">
+        {header}
+        <SkeletonBlock className="h-[560px]" />
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
-        <Link href="/admin/blogs" className="p-2 rounded-lg hover:bg-slate-100 text-slate-400"><ArrowLeft size={20} /></Link>
-        <h1 className="font-heading text-2xl font-bold text-secondary-950">Edit Blog Post</h1>
-      </div>
+    <div className="max-w-4xl space-y-6">
+      {header}
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-8 border border-slate-200 space-y-5">
-        {error && <div className="bg-red-50 text-red-600 text-sm px-4 py-3 rounded-xl border border-red-200">{error}</div>}
+      <Card>
+        <form onSubmit={handleSubmit} className="divide-y divide-secondary-100">
+          {error && (
+            <div className="px-6 sm:px-8 pt-6">
+              <FormError message={error} />
+            </div>
+          )}
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Title *</label>
-          <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
-        </div>
+          <FormSection title="Post details" hint="Title, category and byline shown on the article.">
+            <div>
+              <label className={labelClass}>Title *</label>
+              <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label className={labelClass}>Category</label>
+                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                  <option value="">Select</option>
+                  {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className={labelClass}>Author</label>
+                <input type="text" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
+              </div>
+            </div>
+          </FormSection>
 
-        <div className="grid sm:grid-cols-2 gap-5">
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Category</label>
-            <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-              <option value="">Select</option>
-              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+          <FormSection title="Listing card" hint="The image and summary used on the Insights listing.">
+            <div>
+              <label className={labelClass}>Thumbnail</label>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-dashed border-secondary-300 bg-secondary-50 px-4 py-4">
+                {currentThumb && !thumbnail && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={currentThumb} alt="Current thumbnail" className="w-32 h-20 object-cover rounded-lg border border-secondary-200 shrink-0" />
+                )}
+                <input type="file" accept="image/*" onChange={(e) => setThumbnail(e.target.files[0])} className={fileInputClass} />
+              </div>
+            </div>
+            <div>
+              <label className={labelClass}>Excerpt</label>
+              <textarea value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} rows={2} className="resize-none" />
+            </div>
+          </FormSection>
+
+          <FormSection title="Article" hint="HTML tags are supported in the content.">
+            <div>
+              <label className={labelClass}>Content (HTML)</label>
+              <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={12} required className="resize-y font-mono text-xs" />
+            </div>
+            <div>
+              <label className={labelClass}>Tags</label>
+              <input type="text" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
+            </div>
+          </FormSection>
+
+          <FormSection title="Visibility">
+            <CheckboxRow
+              id="pub"
+              checked={form.isPublished}
+              onChange={(e) => setForm({ ...form, isPublished: e.target.checked })}
+              label="Published"
+              hint="Untick to move this post back to drafts."
+            />
+          </FormSection>
+
+          <div className="flex flex-wrap items-center justify-end gap-3 px-6 sm:px-8 py-4 bg-secondary-50 rounded-b-2xl">
+            <Link href="/admin/blogs" className={pillSecondary}>Cancel</Link>
+            <button type="submit" disabled={saving} className={pillPrimary}>
+              <Save size={16} /> {saving ? "Saving..." : "Save Changes"}
+            </button>
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Author</label>
-            <input type="text" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Thumbnail</label>
-          {currentThumb && !thumbnail && <img src={currentThumb} alt="" className="w-32 h-20 object-cover rounded-lg mb-2 border" />}
-          <input type="file" accept="image/*" onChange={(e) => setThumbnail(e.target.files[0])} className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-primary-50 file:text-primary-700 file:font-semibold file:text-xs cursor-pointer" />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Excerpt</label>
-          <textarea value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} rows={2} className="resize-none" />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Content (HTML)</label>
-          <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={12} required className="resize-y font-mono text-xs" />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Tags</label>
-          <input type="text" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
-        </div>
-
-        <div className="flex items-center gap-3">
-          <input type="checkbox" id="pub" checked={form.isPublished} onChange={(e) => setForm({ ...form, isPublished: e.target.checked })} className="w-4 h-4 accent-primary-500" />
-          <label htmlFor="pub" className="text-sm text-slate-700 font-medium cursor-pointer">Published</label>
-        </div>
-
-        <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-          <button type="submit" disabled={saving} className="btn-primary text-sm py-3 px-6">{saving ? "Saving..." : "Save Changes"} <Save size={16} /></button>
-          <Link href="/admin/blogs" className="btn-secondary text-sm py-3 px-6">Cancel</Link>
-        </div>
-      </form>
+        </form>
+      </Card>
     </div>
   );
 }
